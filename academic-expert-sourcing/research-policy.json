@@ -1,0 +1,26 @@
+{
+  "policy_version": "neurology-guardrails-v1",
+  "refresh_days": {
+    "identity": 365,
+    "current_affiliation": 90,
+    "professional_contact": 90,
+    "public_openness_signal": 90,
+    "afterquery_interest": 30,
+    "availability": 14
+  },
+  "budgets": {
+    "max_requests_per_run": 100,
+    "max_requests_per_expert": 5,
+    "max_attempts_per_task": 2,
+    "max_unique_experts_per_run": 20,
+    "max_cost_units_per_run": 100
+  },
+  "notes": [
+    "Conservative configurable prototype defaults, not measured throughput or provider prices.",
+    "Cost units must be an adapter-supplied upper bound in a consistent unit; they are not dollars or known Clay credits.",
+    "Every attempt, including failed attempts, consumes its reservation. Unknown pricing is blocked when a cost cap is enabled.",
+    "No automatic outreach or scheduled execution. The helper has no network or external write adapter.",
+    "Historical paper dates are not age filters. Identity/authorship evidence and current-affiliation freshness are separate.",
+    "Expired positive confirmations need reconfirmation; declines, unavailability, and suppression are never turned into permission to contact."
+  ]
+}

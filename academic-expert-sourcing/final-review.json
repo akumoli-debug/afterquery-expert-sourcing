@@ -1,0 +1,87 @@
+{
+  "checked_date": "2026-12-07",
+  "status": "passed_offline_checks",
+  "mode": "offline_local_verification",
+  "unit_tests": {
+    "command": "python3 -m unittest discover -s academic-expert-sourcing -q",
+    "working_directory": "workspace root",
+    "passed": 90,
+    "failed": 0,
+    "suites": {
+      "test_research_guardrails": 52,
+      "test_clay_enrichment": 34,
+      "test_end_to_end": 4
+    }
+  },
+  "instruction_behavior_review": {
+    "cases_reviewed": 4,
+    "inconsistencies_found": 0,
+    "file": "instruction-review-results.json",
+    "method": "Independent model review of supplied synthetic cases; not a deployed-model benchmark"
+  },
+  "fixed_findings": [
+    "Malformed matched CRM lookups cannot become no-match insert proposals.",
+    "Existing contact verification and ownership must match the exact email/person; newer or same-date conflicting evidence is held for review.",
+    "Updating contact evidence preserves unrelated existing contact annotations.",
+    "Empty/mistyped research values and whitespace-only conditions cannot replace useful evidence.",
+    "Same-value evidence refresh cannot erase newer source chronology.",
+    "Malformed JSON inputs, invalid expiry and extreme dates fail closed.",
+    "Future-dated checkpoint evidence is not reused after a clock rollback.",
+    "New mock inserts explicitly enter the research-review stage.",
+    "Real samples explicitly record missing publication versions; institutional-domain fields align with the example schema."
+  ],
+  "artifact_checks": {
+    "json_files_parse": true,
+    "python_syntax_valid": true,
+    "no_duplicate_test_methods": true,
+    "schema_field_mappings_match": true,
+    "connections_disabled_and_unset": true,
+    "two_real_profiles_unenriched": true,
+    "real_interest_and_availability_unknown": true,
+    "missing_publication_versions_explicit": true,
+    "no_retired_team_design_references": true,
+    "production_modules_have_no_network_or_send_imports": true
+  },
+  "demonstrations": [
+    "guardrails-demo-results.json",
+    "clay-enrichment-demo-results.json"
+  ],
+  "external_activity": {
+    "live_clay_calls": 0,
+    "crm_writes": 0,
+    "snowflake_statements_executed": 0,
+    "outreach": 0,
+    "public_source_rechecks": 0,
+    "model_api_calls_by_tested_code": 0
+  },
+  "remaining_work": [
+    "Verify canonical author identifiers, exact publication versions and institutional domains for the two real profiles before automation.",
+    "Implement and authorize live Clay/CRM adapters and shared production state; run end-to-end integration tests there.",
+    "Measure research/source accuracy, cost and throughput on a representative real batch."
+  ],
+  "limits": [
+    "No claim of bug-free software: these results cover the offline tests and review performed.",
+    "No live contact enrichment, email verification, CRM execution or production-scale benchmark was performed.",
+    "Structured evidence assertions still need genuine source corroboration; this final audit did not re-fetch academic sources."
+  ],
+  "reviewed_file_sha256": {
+    "clay-enrichment-contract.json": "bb98c3cd22cff6d7430d2623f5b38326494a597c1811a97189091bc87bdd143f",
+    "clay-enrichment-demo-results.json": "9a4db71875dbe0c14d4d10ede4f5fda5f93a894152d77eb5a1c030008ad3006d",
+    "clay-enrichment-instructions.txt": "54ccf098814e6c6295af5c13cf4273dbc196858ba9a5282079bad3f2acb618ed",
+    "clay_enrichment.py": "bb4378460b9376ae9286510d2223b3c94c2d9b6651677242a6dac3f3ef4aa5a2",
+    "claygent-instructions.txt": "9fe4eaebb2a8795cce0e08a4c458b8c4503c1cb8f04af891a80b3581dcd3c311",
+    "crm-coordinator-instructions.txt": "1ed6e51c097ba5441523e73ec09dc8706b388956bbb45cec9c10a7f98da2ba2f",
+    "crm-field-map.json": "61f010b35c370db282cf8cef273ef53678502db17be5a9534ff9a8086e8d9f5b",
+    "guardrails-demo-results.json": "10c9b3b10a03abc8ce05e54844daade1bd72c78b4e32078c7b539a2fed3304b7",
+    "instruction-review-results.json": "6e260a6a373b9d8203dd543bff5ba9af0cbadcc85ee8794b4789db46af71c529",
+    "operations.txt": "5788840d39482e7a9fcd6bd4fac3ba53f28c6df596c003cb9bfb861d52bf0ae6",
+    "research-policy.json": "964691e11bcd1efce42005f64e7ae335a590e90499134b9a60e10652895a82bb",
+    "research_guardrails.py": "3588b7f3fa6d19114e985c977ca289dc856331a4c2589fdaae5959c34cdae482",
+    "run_guardrails_demo.py": "5966b16f2aa46e158339513531a3b72c7b6ac823d48c3448f7ad6e57a2c67246",
+    "snowflake-example.sql": "8f90fa5dc345e3f1c15ed6e7b70d3ba20620e42f6781caf1a9f8e83d07b5b876",
+    "test-results.json": "f4817d2ee151d9fb9caaed1bb3cb39f941b2ac13b1a31fd825145a9f07c1d25c",
+    "test_clay_enrichment.py": "853566ab4daee1f0317c5db72d199cd92b380bb83382e4aab27f7ee23bbef16c",
+    "test_end_to_end.py": "cf22e936886c641b152c694d79c58c63db1899bd82fa4239c560c5647495c745",
+    "test_research_guardrails.py": "9a069fe16edb858fc60257f3d4a151d2f649e6bc26d17eff93d7fc1b69e51cb4"
+  }
+}

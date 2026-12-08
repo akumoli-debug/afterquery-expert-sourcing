@@ -1,0 +1,46 @@
+AFTERQUERY — CLAY CONTACT ENRICHMENT (PLACEHOLDER STEP)
+
+Flow: paper research -> verified expert identity -> Clay contact enrichment -> contact checks -> mock CRM lookup and human review -> proposed CRM record.
+
+Status: local implementation only. clay_enrichment.py prepares requests, validates explicitly supplied mock responses, and prepares mock CRM change sets. It has no network client or external write function. Workspace, workflow, endpoint and credentials remain null in clay-enrichment-contract.json. Neither real expert has been enriched through Clay.
+
+INPUT
+Canonical expert_id and a successful identity/deduplication decision from the research guardrails; full name; all corroborated source identifiers; current institution and source/check date; sourced institutional domain and check date; any known publicly listed professional email and its source.
+If identity is unresolved, stop before enrichment. If domain/affiliation evidence is missing or stale, return input_review_needed. Do not infer a domain from an institution name or guess an email pattern. A published email is a seed for verification, not a deliverability result.
+
+FUTURE CLAY CONFIGURATION (NOT CREATED)
+Use a work-email lookup/verification workflow. Verify a known professional email when supplied; otherwise use an appropriate work-email waterfall. Disable Infer Email for this sourcing policy. Require explicit verification success and retain the exact provider, raw status, source/reference and verification date. Our gate accepts valid only; catch-all, role-based, invalid, unknown and unverified results require review. Configure bounded provider attempts/costs before enabling the workflow.
+Reference: https://university.clay.com/docs/work-email-waterfall
+Reference: https://university.clay.com/docs/email-verification-statuses
+
+INTERNAL CONTRACT
+This is our internal adapter format, not an actual Clay tool or API schema. A future adapter must map the selected Clay workflow's outputs to it. Do not assume a Clay provider returns academic identifiers; corroborate the returned person against the research identity. Simply echoing request identifiers is not evidence that the contact belongs to that person.
+Request: expert_id, normalized author_identifiers, name, institution, institutional domain, supporting sources, optional known_public_email, requested fields, policy and request_fingerprint.
+Mock response: mode=mock, status, expert_id, request_fingerprint, enriched_at, person_match, work_email. person_match identifies all input aliases and contains dated source-backed evidence. work_email contains email, type=professional, origin=published/provider_sourced, source, ownership_evidence and verification.
+Ownership evidence must bind the exact email, expert_id and identifier set to a supporting source/statement/check date. Verification is separate: the exact email, valid status, provider, source_reference and verified_at. Person matching, ownership and deliverability are distinct assertions; none proves interest in AfterQuery.
+Optional valid_until can shorten, but cannot extend, the default 30-day enrichment/verification lifetime. Inputs need current affiliation/domain checks within 90 days. Dates cannot be missing or in the future. Cache reads never renew dates.
+
+LOCAL ENTRY POINTS
+prepare_request(profile, as_of): prepare data or return identity/input blockers. Does not call Clay.
+enrich_placeholder(profile, as_of, mock_response=None, cached_result=None): no mock response means status=not_run. An exact, fresh saved mock result may be reused. Successful fixture results are completed_mock, never live success. Failed/no-match/ambiguous/stale/unverified results do not advance.
+propose_crm_handoff(profile, enrichment, as_of, mock_lookup=None, human_review=None): validates enrichment again, then requires an explicit current mock lookup bound to expert_id and request_fingerprint, plus a mock human review of the exact result_fingerprint. A no-match lookup needs records=[]; a matched lookup needs one record with corroborated matching identifiers and identity evidence. Lookup snapshots expire after one day by default, including no-match results.
+
+CRM GATE
+No enrichment or invalid result -> enrichment_required.
+No current subject-bound mock lookup -> lookup_required.
+Conflicting/multiple identity matches -> identity_review_needed.
+No review of the exact result -> human_review_required.
+Different existing contact, stronger/newer conflicting evidence or malformed existing verification -> contact_review_needed.
+Only a valid fixture can produce insert/update/unchanged proposals. execution_status remains not_executed and remote_record_id remains null. proposal_key is stable for identical requests, results, CRM snapshots and proposed changes.
+The contact step writes only a proposed professional_contact and clay_enrichment status; new-record proposals also carry identity/affiliation fields and research_review_status=ready_for_human_review. This is an evidence-review stage, not a hiring decision. It cannot modify existing recruiter ownership, notes, outreach history, opt-outs, human decisions, AfterQuery interest or availability. Existing research/paper-evidence proposals remain governed by crm-coordinator-instructions.txt and must pass this enrichment gate before CRM handoff.
+Missing contact data does not invalidate the underlying research profile. It keeps the automatic contact handoff in review rather than inventing an email or dropping the expert.
+
+COST AND RESUME BOUNDARY
+Placeholder preparation and fixture validation make zero provider calls and consume no provider reservations. A future live adapter must use the existing Guardrails reservation/checkpoint methods before every paid request/provider attempt. Use a stable task key derived from the enrichment request fingerprint, not a paper ID. Cache per resolved expert/input/policy snapshot, reuse across papers, and validate freshness at every handoff. Changed institution, identifiers or contact policy invalidate the cache; reading a cache does not refresh it. In-progress outcomes are reconciled rather than automatically replayed. Do not deploy this pure mock helper as a live transport.
+
+REAL SAMPLE RECORDS
+The two saved experts stay status=not_run, result=null, verification unknown. Their original public-source contact evidence is preserved. Canonical identity verification and institution-domain inputs must be completed before a future Clay request can be prepared. Their exact publication versions were not captured and are explicitly null; establish them before canonical paper linking or a complete research-record handoff.
+
+OFFLINE TESTS
+From this directory: python3 -m unittest -v test_clay_enrichment.py
+Use synthetic fixtures only for completed_mock results. No outreach, real enrichment, CRM write or Snowflake SQL is performed by these tests.

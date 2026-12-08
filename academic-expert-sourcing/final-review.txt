@@ -1,0 +1,26 @@
+AFTERQUERY — FINAL OFFLINE TEST AND REVIEW
+Checked: 2026-12-07
+
+RESULT
+All 90 automated tests passed: 52 research-guardrail tests, 34 enrichment/CRM tests, and 4 integration tests. Four additional synthetic instruction cases were reviewed consistently, including out-of-scope papers, ambiguous identity, lab-level openness and instructions embedded in source material.
+
+WHAT WAS TESTED
+The actual local modules were exercised together from identity resolution and paper linking through mock Clay enrichment, CRM lookup/review gates and a proposed insert. Repeating the proposed change produces unchanged output. Restart recovery reuses a completed result without another reservation. Integration tests forbid network creation.
+
+ISSUES FIXED
+Malformed CRM matches can no longer become insert proposals. Contact ownership and verification must agree with the exact person/address; newer invalid or conflicting evidence cannot be replaced by an older valid result. Existing contact annotations survive updates. Empty or mistyped research values cannot erase useful data, and re-reading the same claim cannot discard a newer source date. Invalid dates/expiry and future cached evidence are held for review. New mock inserts explicitly enter research review.
+
+ARTIFACT REVIEW
+Python syntax, test discovery, JSON files, schema/field mappings, workflow instructions and saved samples were checked. The institutional-domain mapping was completed. The two real paper records now explicitly record uncaptured publication versions instead of silently omitting that blocker. Saved demo and verification reports were regenerated from the final implementation.
+
+CURRENT REAL-RECORD STATUS
+Christopher H. van Dyck and Raul G. Nogueira remain research profiles for human review. Canonical identifier verification, exact paper versions and sourced institution-domain inputs are pending. Clay enrichment remains not_run for both. AfterQuery interest and availability remain unknown. Original public contact and collaboration evidence is preserved.
+
+BOUNDARY
+Clay, MCP, CRM and Snowflake remain unconnected placeholders. No live enrichment, email verification, outreach, CRM write or Snowflake execution occurred. This audit did not re-fetch the public academic sources. The checks validate the local logic and supplied evidence handling, not source truth, deployed-agent performance or production scale. Live adapters and a representative real-data evaluation remain necessary before deployment.
+
+REPRODUCE
+From the workspace root:
+python3 -m unittest discover -s academic-expert-sourcing -q
+
+See final-review.json for detailed findings, per-suite counts and reviewed-file hashes.

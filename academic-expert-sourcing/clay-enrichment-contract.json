@@ -1,0 +1,42 @@
+{
+  "schema_version": "afterquery-clay-placeholder-v1",
+  "mode": "placeholder_only",
+  "connection": {
+    "workspace_id": null,
+    "workflow_id": null,
+    "endpoint": null,
+    "credentials": null,
+    "live_calls_enabled": false
+  },
+  "purpose": "Enrich an identity-resolved academic expert with a sourced professional email and a separate verification result before proposing a CRM handoff.",
+  "requested_fields": ["work_email", "email_verification", "provider_and_source", "checked_dates", "person_match_evidence"],
+  "policy": {
+    "contact_freshness_days": 30,
+    "input_affiliation_freshness_days": 90,
+    "crm_lookup_freshness_days": 1,
+    "infer_email_patterns": false,
+    "require_verification_success": true,
+    "accepted_verification_statuses": ["valid"],
+    "human_review_before_crm": true
+  },
+  "workflow": [
+    "Agent researches paper and expert",
+    "Identity and deduplication checks pass",
+    "Prepare Clay contact-enrichment request",
+    "Clay connection placeholder: no request is sent",
+    "Validate supplied mock result, identity ownership and email verification",
+    "Human review and supplied mock CRM lookup",
+    "Propose CRM changes; never execute them"
+  ],
+  "notes": [
+    "This is our internal adapter contract, not a native Clay workflow import or an exposed MCP tool schema.",
+    "Future setup: configure a work-email lookup/verification workflow, disable Infer Email, require explicit verification success and retain raw provider statuses. Do not treat catch-all as valid just because a provider default does.",
+    "Clay provider results must be corroborated against the expert's identity. Echoing our identifier in a response does not prove ownership of the returned email.",
+    "No-match or missing email retains the expertise profile for review but blocks this automatic contact handoff.",
+    "A mock verification is only a fixture assertion. It must never label either real expert as enriched or verified."
+  ],
+  "source_references": {
+    "work_email_waterfall": "https://university.clay.com/docs/work-email-waterfall",
+    "verification_statuses": "https://university.clay.com/docs/email-verification-statuses"
+  }
+}

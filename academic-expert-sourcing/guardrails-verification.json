@@ -1,0 +1,51 @@
+{
+  "checked_date": "2026-12-07",
+  "status": "passed_offline_checks",
+  "mode": "offline_local_verification",
+  "unit_tests": {
+    "command": "python3 -m unittest discover -s academic-expert-sourcing -q",
+    "working_directory": "workspace root",
+    "passed": 90,
+    "failed": 0,
+    "suites": {
+      "test_research_guardrails": 52,
+      "test_clay_enrichment": 34,
+      "test_end_to_end": 4
+    }
+  },
+  "artifact_checks": {
+    "json_files_parse": true,
+    "python_syntax_valid": true,
+    "no_duplicate_test_methods": true,
+    "schema_field_mappings_match": true,
+    "connections_disabled_and_unset": true,
+    "two_real_profiles_unenriched": true,
+    "real_interest_and_availability_unknown": true,
+    "missing_publication_versions_explicit": true,
+    "no_retired_team_design_references": true,
+    "production_modules_have_no_network_or_send_imports": true
+  },
+  "demonstrations": [
+    "guardrails-demo-results.json",
+    "clay-enrichment-demo-results.json"
+  ],
+  "external_activity": {
+    "live_clay_calls": 0,
+    "crm_writes": 0,
+    "snowflake_statements_executed": 0,
+    "outreach": 0,
+    "public_source_rechecks": 0,
+    "model_api_calls_by_tested_code": 0
+  },
+  "remaining_work": [
+    "Verify canonical author identifiers, exact publication versions and institutional domains for the two real profiles before automation.",
+    "Implement and authorize live Clay/CRM adapters and shared production state; run end-to-end integration tests there.",
+    "Measure research/source accuracy, cost and throughput on a representative real batch."
+  ],
+  "limits": [
+    "No claim of bug-free software: these results cover the offline tests and review performed.",
+    "No live contact enrichment, email verification, CRM execution or production-scale benchmark was performed.",
+    "Structured evidence assertions still need genuine source corroboration; this final audit did not re-fetch academic sources."
+  ],
+  "final_review": "final-review.json"
+}

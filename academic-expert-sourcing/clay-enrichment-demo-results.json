@@ -1,0 +1,225 @@
+{
+  "mode": "offline_mock_demonstration",
+  "checked_date": "2026-12-07",
+  "fixture_notice": "Synthetic Researcher and university.example are test data. No real contact was enriched, verified, approved or written.",
+  "placeholder_request": {
+    "mode": "placeholder_only",
+    "execution_status": "not_executed",
+    "status": "not_run",
+    "live_calls": 0,
+    "cache_hit": false,
+    "request": {
+      "contract_version": "afterquery-clay-placeholder-v1",
+      "expert_id": "expert_fixture",
+      "full_name": "Synthetic Researcher",
+      "author_identifiers": [
+        {
+          "namespace": "orcid",
+          "value": "0000-0000-0000-001X"
+        }
+      ],
+      "current_institution": "Synthetic University",
+      "institution_domain": "university.example",
+      "affiliation_source": "https://university.example/people/synthetic-researcher",
+      "domain_source": "https://university.example/people/synthetic-researcher",
+      "known_public_email": "synthetic.researcher@university.example",
+      "known_email_source": "https://university.example/people/synthetic-researcher",
+      "requested_fields": [
+        "work_email",
+        "email_verification",
+        "provider_and_source",
+        "checked_dates",
+        "person_match_evidence"
+      ],
+      "policy": {
+        "contact_freshness_days": 30,
+        "input_affiliation_freshness_days": 90,
+        "crm_lookup_freshness_days": 1,
+        "infer_email_patterns": false,
+        "require_verification_success": true,
+        "accepted_verification_statuses": [
+          "valid"
+        ],
+        "human_review_before_crm": true
+      },
+      "request_fingerprint": "91a6830fa5b614c5fb7683e353db8ca4310661e20730adbf363ee2a9fe2b32cf"
+    },
+    "result": null,
+    "result_fingerprint": null,
+    "blockers": [
+      "Clay connection is a placeholder; no enrichment was run"
+    ]
+  },
+  "validated_mock_enrichment": {
+    "mode": "placeholder_only",
+    "execution_status": "not_executed",
+    "status": "completed_mock",
+    "live_calls": 0,
+    "cache_hit": false,
+    "request": {
+      "contract_version": "afterquery-clay-placeholder-v1",
+      "expert_id": "expert_fixture",
+      "full_name": "Synthetic Researcher",
+      "author_identifiers": [
+        {
+          "namespace": "orcid",
+          "value": "0000-0000-0000-001X"
+        }
+      ],
+      "current_institution": "Synthetic University",
+      "institution_domain": "university.example",
+      "affiliation_source": "https://university.example/people/synthetic-researcher",
+      "domain_source": "https://university.example/people/synthetic-researcher",
+      "known_public_email": "synthetic.researcher@university.example",
+      "known_email_source": "https://university.example/people/synthetic-researcher",
+      "requested_fields": [
+        "work_email",
+        "email_verification",
+        "provider_and_source",
+        "checked_dates",
+        "person_match_evidence"
+      ],
+      "policy": {
+        "contact_freshness_days": 30,
+        "input_affiliation_freshness_days": 90,
+        "crm_lookup_freshness_days": 1,
+        "infer_email_patterns": false,
+        "require_verification_success": true,
+        "accepted_verification_statuses": [
+          "valid"
+        ],
+        "human_review_before_crm": true
+      },
+      "request_fingerprint": "91a6830fa5b614c5fb7683e353db8ca4310661e20730adbf363ee2a9fe2b32cf"
+    },
+    "result": {
+      "mode": "mock",
+      "status": "completed",
+      "expert_id": "expert_fixture",
+      "request_fingerprint": "91a6830fa5b614c5fb7683e353db8ca4310661e20730adbf363ee2a9fe2b32cf",
+      "enriched_at": "2026-12-07",
+      "person_match": {
+        "status": "matched",
+        "identifiers": [
+          {
+            "namespace": "orcid",
+            "value": "0000-0000-0000-001X"
+          }
+        ],
+        "evidence": {
+          "source": "https://university.example/people/synthetic-researcher",
+          "statement": "This identifier belongs to Synthetic Researcher.",
+          "validated_at": "2026-12-07"
+        }
+      },
+      "work_email": {
+        "email": "synthetic.researcher@university.example",
+        "type": "professional",
+        "origin": "published",
+        "source": "https://university.example/people/synthetic-researcher",
+        "ownership_evidence": {
+          "source": "https://university.example/people/synthetic-researcher",
+          "statement": "The institutional profile publishes this expert's email.",
+          "validated_at": "2026-12-07",
+          "email": "synthetic.researcher@university.example",
+          "expert_id": "expert_fixture",
+          "identifiers": [
+            {
+              "namespace": "orcid",
+              "value": "0000-0000-0000-001X"
+            }
+          ]
+        },
+        "verification": {
+          "email": "synthetic.researcher@university.example",
+          "status": "valid",
+          "verified_at": "2026-12-07",
+          "provider": "synthetic_mock_verifier",
+          "source_reference": "mock:verification:fixture-one"
+        }
+      }
+    },
+    "result_fingerprint": "8f71db3a0bad41c3d33497dfdf979f5cef038158308b1ba9531deefc543cceef",
+    "blockers": []
+  },
+  "mock_crm_proposal": {
+    "mode": "placeholder_only",
+    "execution_status": "not_executed",
+    "remote_record_id": null,
+    "mock_record_id": null,
+    "proposed_field_changes": {
+      "professional_contact": {
+        "email": "synthetic.researcher@university.example",
+        "source": "https://university.example/people/synthetic-researcher",
+        "checked_date": "2026-12-07",
+        "verification": {
+          "email": "synthetic.researcher@university.example",
+          "status": "valid",
+          "verified_at": "2026-12-07",
+          "provider": "synthetic_mock_verifier",
+          "source_reference": "mock:verification:fixture-one"
+        },
+        "ownership_evidence": {
+          "source": "https://university.example/people/synthetic-researcher",
+          "statement": "The institutional profile publishes this expert's email.",
+          "validated_at": "2026-12-07",
+          "email": "synthetic.researcher@university.example",
+          "expert_id": "expert_fixture",
+          "identifiers": [
+            {
+              "namespace": "orcid",
+              "value": "0000-0000-0000-001X"
+            }
+          ]
+        },
+        "provenance": "mock_fixture_only"
+      },
+      "clay_enrichment": {
+        "status": "completed_mock",
+        "request_fingerprint": "91a6830fa5b614c5fb7683e353db8ca4310661e20730adbf363ee2a9fe2b32cf",
+        "result_fingerprint": "8f71db3a0bad41c3d33497dfdf979f5cef038158308b1ba9531deefc543cceef",
+        "enriched_at": "2026-12-07",
+        "execution_status": "not_executed"
+      },
+      "expert_id": "expert_fixture",
+      "full_name": "Synthetic Researcher",
+      "author_identifiers": [
+        {
+          "namespace": "orcid",
+          "value": "0000-0000-0000-001X"
+        }
+      ],
+      "identity_status": "corroborated",
+      "current_affiliation": {
+        "institution": "Synthetic University",
+        "source_url": "https://university.example/people/synthetic-researcher",
+        "checked_date": "2026-12-07"
+      },
+      "research_review_status": "ready_for_human_review"
+    },
+    "proposed_action": "insert",
+    "proposal_key": "a94cbfc89197c38deaf5f8e4f624ffbd5467d06000ef68f05b95a0a42c922c5c",
+    "preserved_fields": [
+      "afterquery_interest",
+      "availability",
+      "human_review_decision",
+      "opt_out_or_suppression",
+      "outreach_history",
+      "recruiter_notes",
+      "recruiter_owner"
+    ],
+    "reason": "Mock-only proposal; no CRM write or outreach"
+  },
+  "gate_examples": {
+    "no_enrichment": "enrichment_required",
+    "no_lookup": "lookup_required",
+    "no_review": "human_review_required",
+    "catch_all_result": "review_needed",
+    "fresh_cache_reused": true
+  },
+  "external_activity": {
+    "clay_calls": 0,
+    "crm_writes": 0,
+    "outreach": 0
+  }
+}

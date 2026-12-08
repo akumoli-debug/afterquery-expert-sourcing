@@ -1,0 +1,294 @@
+{
+  "artifact_type": "illustrative_snowflake_field_map",
+  "deployment_status": "placeholder_only",
+  "crm_product": null,
+  "crm_object": null,
+  "target_expertise": "Academic research expertise in medical neurology: neurological conditions, diagnosis, treatment, mechanisms, and rehabilitation.",
+  "description": "Example single-agent medical-neurology sourcing model. Public-source research can be tested locally; MCP and Snowflake remain unconnected placeholders. This is not a native Clay or MCP import file.",
+  "person_fields": [
+    "expert_id",
+    "full_name",
+    "author_identifiers",
+    "identity_status",
+    "identity_evidence",
+    "current_affiliation",
+    "institution_domain",
+    "historical_affiliations",
+    "research_domains",
+    "research_methods",
+    "professional_contact",
+    "clay_enrichment",
+    "public_openness_signal",
+    "automation_gate",
+    "uncertainties",
+    "research_review_status",
+    "last_researched_at"
+  ],
+  "paper_evidence_fields": [
+    "paper_id",
+    "paper_version",
+    "source_identifiers",
+    "title",
+    "source_url",
+    "publication_or_preprint_date",
+    "paper_type",
+    "evidence_scope",
+    "checked_at"
+  ],
+  "preserve_existing_fields": [
+    "recruiter_owner",
+    "recruiter_notes",
+    "outreach_history",
+    "opt_out_or_suppression",
+    "human_review_decision",
+    "availability",
+    "afterquery_interest"
+  ],
+  "relationship": "EXPERT_PAPER_EVIDENCE links one expert to a specific paper version. Each expert may have multiple papers and each paper may have multiple experts. Application logic resolves identities and deduplicates records.",
+  "source_references": {
+    "clay_http_api": "https://university.clay.com/docs/http-api-integration-overview",
+    "clay_workflows": "https://university.clay.com/docs/workflows",
+    "clay_hubspot": "https://university.clay.com/docs/hubspot-integration-overview",
+    "clay_salesforce": "https://university.clay.com/docs/salesforce-integration-overview",
+    "clay_work_email_waterfall": "https://university.clay.com/docs/work-email-waterfall",
+    "clay_verification_statuses": "https://university.clay.com/docs/email-verification-statuses"
+  },
+  "execution_mode": "design_only",
+  "example_destination": {
+    "system": "Snowflake",
+    "database": "AFTERQUERY_EXAMPLE",
+    "schema": "ACADEMIC_EXPERTS",
+    "purpose": "Illustrative database for medical-neurology expert profiles and recruiting review",
+    "schema_file": "snowflake-example.sql"
+  },
+  "mcp_connection": {
+    "mode": "placeholder",
+    "server_url": null,
+    "credentials": null,
+    "live_calls_enabled": false,
+    "illustrative_operations_only": [
+      "lookup_expert",
+      "propose_expert_upsert",
+      "propose_paper_evidence_upsert"
+    ]
+  },
+  "table_mapping": {
+    "person_fields": "AFTERQUERY_EXAMPLE.ACADEMIC_EXPERTS.EXPERTS",
+    "paper_evidence_fields": "AFTERQUERY_EXAMPLE.ACADEMIC_EXPERTS.PAPERS",
+    "author_paper_fields": "AFTERQUERY_EXAMPLE.ACADEMIC_EXPERTS.EXPERT_PAPER_EVIDENCE",
+    "preserve_existing_fields": "AFTERQUERY_EXAMPLE.ACADEMIC_EXPERTS.RECRUITING_STATE"
+  },
+  "author_paper_fields": [
+    "expert_id",
+    "paper_id",
+    "paper_version",
+    "authorship_evidence",
+    "supported_expertise",
+    "documented_individual_contribution",
+    "target_expertise_brief",
+    "alignment_explanation",
+    "uncertainties",
+    "checked_at"
+  ],
+  "workflow": [
+    "Agent screens medical-neurology papers and researches expert profiles",
+    "Canonical identity and deduplication checks pass",
+    "Prepare Clay contact-enrichment request from sourced identity/institution inputs",
+    "Clay connection placeholder: no live enrichment",
+    "Validate supplied mock person match, professional email ownership and verification",
+    "Current subject-bound mock CRM lookup and human review of exact result",
+    "Proposed CRM changes only; missing/failed/ambiguous enrichment blocks handoff",
+    "CRM/MCP placeholder (no calls)",
+    "Snowflake example schema (not deployed)"
+  ],
+  "paper_scope": {
+    "domain": "medical neurology",
+    "example_subfields": [
+      "stroke and cerebrovascular disease",
+      "epilepsy",
+      "dementia and neurodegeneration",
+      "movement disorders",
+      "multiple sclerosis and neuroimmunology",
+      "headache",
+      "neuromuscular disease"
+    ],
+    "inclusion_rule": "Supplied abstract or full text explicitly connects the research to a neurological condition or clinical question; include clinical and medically relevant translational research.",
+    "scope_review_rule": "Medical neurological relevance is unclear or insufficiently supported by the supplied text.",
+    "exclusion_rule": "No medical neurological application, including computing-only neural-network papers or papers solely about non-neurological conditions.",
+    "scope_statuses": [
+      "in_scope",
+      "needs_scope_review",
+      "out_of_scope"
+    ],
+    "study_contexts": [
+      "human",
+      "animal",
+      "cellular",
+      "review",
+      "other",
+      "unknown"
+    ],
+    "date_window": null,
+    "geography_restriction": null,
+    "human_only": false,
+    "publication_status_handling": "Preserve publication type and preprint/review labels when supplied; do not treat reviews as original experiments.",
+    "expertise_limit": "Authorship supports research involvement; verify clinical role and individual contributions separately."
+  },
+  "evidence_mapping": {
+    "EXPERTS.research_domains": "Neurological subfields supported by the supplied evidence",
+    "EXPERTS.research_methods": "Research methods, with individual contribution limits preserved",
+    "EXPERT_PAPER_EVIDENCE.supported_expertise": "Structured topic, study context, medical relevance, paper scope decision, supporting source, and evidence limitations",
+    "EXPERTS.public_openness_signal": "Public consulting/collaboration evidence, distinguishing explicit invitations from documented activity; source URLs, evidence dates, checked date, and limitations",
+    "RECRUITING_STATE.afterquery_interest": "Dated explicit AfterQuery-specific interest and conditions; protected from public-signal inference and unknown-value overwrites",
+    "RECRUITING_STATE.availability": "Explicit capacity and timing for a stated context; preserve evidence, conditions, validity and human review",
+    "EXPERTS.automation_gate": "Separate eligibility for automatic identity merging from human research-review readiness; retain unresolved reasons, field freshness and checkpoint disposition.",
+    "EXPERTS.clay_enrichment": "Enrichment status, request/result fingerprints, source/provider metadata, ownership evidence and email verification; real samples remain not_run.",
+    "EXPERTS.institution_domain": "Sourced institutional domain and content-check date used for the contact-enrichment input; unknown values remain null."
+  },
+  "engagement_field_definitions": {
+    "public_openness_signal": {
+      "table": "EXPERTS",
+      "type": "VARIANT",
+      "statuses": [
+        "explicit_offer",
+        "documented_activity_only",
+        "none_found",
+        "unclear"
+      ],
+      "fields": [
+        "status",
+        "offer_scope",
+        "summary",
+        "evidence",
+        "search_scope",
+        "checked_date",
+        "limitations"
+      ],
+      "rule": "Identify who offers what. A lab collaboration invitation is not personal paid-consulting availability. Documented activity and a public contact do not imply openness to new work. none_found means only no relevant signal located in the reviewed sources.",
+      "offer_scopes": [
+        "individual",
+        "lab_or_organization",
+        null
+      ],
+      "refresh_policy": "research-policy.json: refresh_days.public_openness_signal"
+    },
+    "afterquery_interest": {
+      "table": "RECRUITING_STATE",
+      "type": "VARIANT",
+      "statuses": [
+        "unknown",
+        "interested",
+        "conditional",
+        "declined",
+        "needs_reconfirmation"
+      ],
+      "fields": [
+        "status",
+        "project_context",
+        "conditions",
+        "evidence",
+        "checked_date",
+        "valid_until"
+      ],
+      "rule": "Use attributable AfterQuery-specific confirmation only. Preserve scope and conditions. No reply is unknown; interest is not project acceptance. Public signals cannot set this field.",
+      "refresh_policy": "research-policy.json: refresh_days.afterquery_interest"
+    },
+    "availability": {
+      "table": "RECRUITING_STATE",
+      "type": "VARIANT",
+      "statuses": [
+        "unknown",
+        "available",
+        "unavailable",
+        "needs_reconfirmation"
+      ],
+      "fields": [
+        "status",
+        "hours_per_week",
+        "earliest_start_date",
+        "project_context",
+        "conditions",
+        "evidence",
+        "checked_date",
+        "valid_until"
+      ],
+      "rule": "Use explicit capacity/timing evidence only. Unsupported values remain null. Preserve ambiguous timing verbatim in conditions. Expired or inapplicable confirmations require reconfirmation.",
+      "refresh_policy": "research-policy.json: refresh_days.availability"
+    },
+    "evidence_item": {
+      "fields": [
+        "source_url",
+        "source_reference",
+        "evidence_date",
+        "date_basis",
+        "summary"
+      ],
+      "rule": "Evidence date is the stated publication, disclosure or confirmation date, not the retrieval date. Leave unstated dates null. Distinguish activity date from the publication reporting it."
+    },
+    "update_policy": "Public research updates public_openness_signal only. Preserve existing interest/availability; unknowns do not overwrite confirmed values. Supplied direct evidence may support a proposed recruiting-state change for human review. All writes remain unexecuted."
+  },
+  "operating_controls": {
+    "implementation": "research_guardrails.py",
+    "policy_file": "research-policy.json",
+    "instructions_file": "operations.txt",
+    "deployment_status": "offline_local_reference_only",
+    "identity_rule": "Resolve corroborated normalized source-qualified IDs; all supplied IDs must agree. Names only trigger review. Missing or conflicting IDs never auto-merge.",
+    "duplicate_rule": "Stable expert IDs, evidenced DOI/PMID aliases, unique expert-paper-version relationships; no inferred versions.",
+    "cache_rule": "Reuse fresh evidence per expert, field, context and evidence-policy version across papers. Budget changes do not invalidate research evidence.",
+    "budget_rule": "Persist and atomically reserve every source/model attempt, including preidentity work, before execution. No automatic replay of completed or unknown-outcome requests. Unknown prices block a configured cost cap.",
+    "review_rule": "Persist missing/conflicting evidence with the original proposal and reason. Optional missing direct contact does not invalidate expertise.",
+    "freshness_rule": "Field-specific refresh intervals; direct confirmations age from confirmation date. Preserve historical evidence and known recruiting state. A new cache read never renews validation.",
+    "production_requirement": "Future Clay/external adapters must enforce the checks against shared durable state. Local fixture state does not replace an external identity lookup."
+  },
+  "runtime_evidence_mapping": {
+    "source": "Original source_url or supplied source_reference",
+    "statement": "Factual supporting summary for the exact claim",
+    "validated_at": "Actual field-content checked_date; never merely the date cached data was read",
+    "evidence_date": "Original publication/activity/confirmation date, retained separately",
+    "source_kind_and_claim_scope": "Must be explicitly classified; historical paper affiliations cannot fill current_affiliation",
+    "confirmed_recruiting_state": "Requires attributable subject_id, organization AfterQuery, direct source type, confirmation date and any conditions"
+  },
+  "clay_connection": {
+    "workspace_id": null,
+    "workflow_id": null,
+    "endpoint": null,
+    "credentials": null,
+    "live_calls_enabled": false
+  },
+  "clay_enrichment_step": {
+    "mode": "placeholder_only",
+    "implementation": "clay_enrichment.py",
+    "instructions": "clay-enrichment-instructions.txt",
+    "contract": "clay-enrichment-contract.json",
+    "required_before_crm_handoff": true,
+    "requested_fields": [
+      "work_email",
+      "email_verification",
+      "provider_and_source",
+      "checked_dates",
+      "person_match_evidence"
+    ],
+    "statuses": [
+      "not_run",
+      "completed_mock",
+      "review_needed",
+      "failed_mock",
+      "no_match_mock"
+    ],
+    "policy": {
+      "contact_freshness_days": 30,
+      "input_affiliation_freshness_days": 90,
+      "crm_lookup_freshness_days": 1,
+      "infer_email_patterns": false,
+      "require_verification_success": true,
+      "accepted_verification_statuses": [
+        "valid"
+      ],
+      "human_review_before_crm": true
+    },
+    "real_sample_status": "not_run",
+    "cache_key": "Resolved expert + corroborated identifier snapshot + institution/domain + contact inputs + policy; never paper ID or budget cap",
+    "output_rule": "Separate contact ownership evidence from exact-address email verification. Mock results cannot establish real contact verification.",
+    "crm_rule": "Revalidate enrichment, require current subject-bound mock lookup and review of exact result; preserve all human-owned fields."
+  }
+}

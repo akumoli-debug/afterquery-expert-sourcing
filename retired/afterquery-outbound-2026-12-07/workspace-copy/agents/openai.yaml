@@ -1,0 +1,4 @@
+interface:
+  display_name: "AfterQuery Outbound"
+  short_description: "Qualify AfterQuery signals and draft buyer outreach"
+  default_prompt: "Use $afterquery-outbound to research five evidence-backed outbound opportunities for AfterQuery and prepare account briefs with outreach drafts."

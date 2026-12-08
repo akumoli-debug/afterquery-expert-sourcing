@@ -1,0 +1,28 @@
+{
+  "mode": "offline_simulation",
+  "as_of": "2026-12-07",
+  "live_calls": 0,
+  "fixtures": "Synthetic names, assertions and prices; no real author identities are registered.",
+  "duplicates": {
+    "experts": 1,
+    "paper_links": 3,
+    "repeat_link": "unchanged"
+  },
+  "ambiguous_identity": "identity_review_needed",
+  "missing_evidence": "evidence_review_needed",
+  "cache_reuse": {
+    "status": "cached",
+    "requests_reserved": 0
+  },
+  "historical_affiliation": "evidence_review_needed",
+  "public_signal_to_interest": "evidence_review_needed",
+  "old_availability": "needs_reconfirmation",
+  "unknown_pricing": "deferred",
+  "restart": {
+    "completed_task": "already_completed",
+    "new_task": "deferred",
+    "reserved_attempts": 2
+  },
+  "persistent_review_items": 6,
+  "limits": "Offline checks demonstrate local rules. Source truth, model quality, live Clay enforcement and production throughput are untested."
+}

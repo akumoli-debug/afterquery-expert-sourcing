@@ -1,0 +1,457 @@
+{
+  "checked_date": "2026-12-07",
+  "mode": "public_source_research_dry_run_in_chat",
+  "deployed_in_clay": false,
+  "scope": "Medical neurology academic expert sourcing for AfterQuery",
+  "method": "Executed the simplified research instructions on three selected paper URLs, sampling one author per in-scope paper. This tests paper-to-profile behavior, not automatic paper discovery or a deployed Clay workflow.",
+  "summary": {
+    "papers_screened": 3,
+    "in_scope": 2,
+    "out_of_scope": 1,
+    "profiles_for_human_review": 2,
+    "profiles_requiring_identifier_review_before_automatic_merge": 2,
+    "profiles_requiring_publication_version_review": 2
+  },
+  "cases": [
+    {
+      "paper_id": "PMID:36449413",
+      "title": "Lecanemab in Early Alzheimer's Disease",
+      "doi": "10.1056/NEJMoa2212948",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/36449413/",
+      "publication_dates": {
+        "online": "2022-11-29",
+        "issue": "2023-01-05"
+      },
+      "paper_type": "Randomized phase 3 clinical trial",
+      "research_context": "human",
+      "evidence_scope": "abstract_only_plus_metadata",
+      "full_text_reviewed": false,
+      "scope_status": "in_scope",
+      "scope_reason": "Treatment research in early Alzheimer's disease directly matches medical neurology.",
+      "candidate": {
+        "candidate_name": "Christopher H. van Dyck",
+        "author_identifiers": [
+          {
+            "type": "ORCID",
+            "value": "0000-0003-1779-097X",
+            "source_url": "https://medicine.yale.edu/profile/christopher-vandyck/",
+            "verification": "Linked from institutional profile; ORCID record not independently audited"
+          }
+        ],
+        "identity_status": "corroborated",
+        "identity_evidence": {
+          "sources": [
+            "https://pubmed.ncbi.nlm.nih.gov/36449413/",
+            "https://medicine.yale.edu/profile/christopher-vandyck/"
+          ],
+          "reason": "Paper authorship and Yale research-unit affiliation align with the official profile and its description of the lecanemab publication."
+        },
+        "current_affiliation": {
+          "institution": "Yale School of Medicine",
+          "role": "Professor; director of Alzheimer research programs",
+          "source_url": "https://medicine.yale.edu/profile/christopher-vandyck/",
+          "checked_date": "2026-12-07",
+          "verification": "Institutional page listing"
+        },
+        "historical_affiliations": [
+          {
+            "affiliation": "Alzheimer's Disease Research Unit, Yale School of Medicine",
+            "paper_id": "PMID:36449413",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/36449413/"
+          }
+        ],
+        "expertise_evidence": {
+          "subfield": "Alzheimer's disease and neurodegeneration",
+          "supported_topic": "Therapeutic clinical research; institutional profile also supports neuroimaging research",
+          "paper_id": "PMID:36449413",
+          "source_urls": [
+            "https://pubmed.ncbi.nlm.nih.gov/36449413/",
+            "https://medicine.yale.edu/profile/christopher-vandyck/"
+          ],
+          "documented_individual_contribution": null,
+          "paper_version": null
+        },
+        "brief_alignment": "direct evidence",
+        "professional_contact": {
+          "email": "christopher.vandyck@yale.edu",
+          "source_url": "https://medicine.yale.edu/profile/christopher-vandyck/",
+          "checked_date": "2026-12-07",
+          "verification_status": "Public institutional listing; deliverability not tested"
+        },
+        "uncertainties": [
+          "Exact individual contribution not established from the abstract.",
+          "Clinical specialty is listed as psychiatry; research involvement does not establish neurologist licensure.",
+          "Availability and willingness to participate unknown."
+        ],
+        "research_status": "ready_for_human_review",
+        "next_research_action": "Human review of identity, exact publication version and institutional domain; Clay enrichment and CRM lookup remain unexecuted placeholders.",
+        "public_openness_signal": {
+          "status": "documented_activity_only",
+          "offer_scope": null,
+          "summary": "Published paid-consulting history; no explicit invitation for new engagements found in this limited search.",
+          "evidence": [
+            {
+              "source_url": "https://alz-journals.onlinelibrary.wiley.com/doi/abs/10.1002/alz.71696",
+              "source_reference": null,
+              "evidence_date": "2026-07-28",
+              "date_basis": "Article first-publication date; dates of the underlying consulting engagements are unspecified.",
+              "summary": "The author disclosure identifies van Dyck at Yale and reports consulting fees from Eisai, UCB, Bristol Myers Squibb, and Cerevel."
+            }
+          ],
+          "search_scope": {
+            "description": "Targeted consulting/availability/collaboration searches, Yale profile and research-unit/contact pages, and publication/conference disclosures.",
+            "key_source_urls": [
+              "https://medicine.yale.edu/profile/christopher-vandyck/",
+              "https://alz-journals.onlinelibrary.wiley.com/doi/abs/10.1002/alz.71696"
+            ]
+          },
+          "checked_date": "2026-12-07",
+          "limitations": [
+            "Disclosed consulting history does not establish current capacity or acceptance of new engagements.",
+            "No explicit offer located is a limited-search finding, not proof that none exists.",
+            "No AfterQuery-specific interest or availability confirmation was found or solicited."
+          ]
+        },
+        "afterquery_interest": {
+          "status": "unknown",
+          "project_context": null,
+          "conditions": null,
+          "evidence": [],
+          "checked_date": "2026-12-07",
+          "valid_until": null
+        },
+        "availability": {
+          "status": "unknown",
+          "hours_per_week": null,
+          "earliest_start_date": null,
+          "project_context": null,
+          "conditions": null,
+          "evidence": [],
+          "checked_date": "2026-12-07",
+          "valid_until": null
+        },
+        "automation_gate": {
+          "checked_date": "2026-12-07",
+          "identity_resolution_status": "identity_review_needed",
+          "identity_reason": "Every supplied identifier needs source-backed verification",
+          "automatic_record_write": "blocked_pending_identity_and_enrichment",
+          "field_freshness": {
+            "current_affiliation": {
+              "status": "fresh",
+              "last_content_validation": "2026-12-07",
+              "next_check": "2027-03-07"
+            },
+            "professional_contact": {
+              "status": "fresh",
+              "last_content_validation": "2026-12-07",
+              "next_check": "2027-03-07"
+            },
+            "public_openness_signal": {
+              "status": "fresh",
+              "last_content_validation": "2026-12-07",
+              "next_check": "2027-03-07"
+            },
+            "afterquery_interest": {
+              "status": "awaiting_explicit_confirmation",
+              "next_check": null
+            },
+            "availability": {
+              "status": "awaiting_explicit_confirmation",
+              "next_check": null
+            }
+          },
+          "assessment_note": "Local assessment of saved evidence only. Existing source-linked IDs were not silently promoted to verified mappings; no external lookup or new research was performed.",
+          "clay_enrichment_status": "not_run",
+          "paper_evidence_status": "paper_review_needed",
+          "paper_evidence_reason": "Exact publication version was not captured in the original research sample; establish it before canonical paper linking. Do not invent v1.",
+          "pending_requirements": [
+            "Corroborate canonical author identifiers for automatic identity resolution",
+            "Capture the explicit publication version",
+            "Source and validate the current institutional domain",
+            "Complete Clay enrichment only after a connection is separately implemented",
+            "Obtain a current CRM lookup and review the exact result before any proposal"
+          ]
+        },
+        "institution_domain": {
+          "value": null,
+          "source_url": null,
+          "checked_date": null
+        },
+        "clay_enrichment": {
+          "mode": "placeholder_only",
+          "execution_status": "not_executed",
+          "status": "not_run",
+          "live_calls": 0,
+          "cache_hit": false,
+          "request": null,
+          "result": null,
+          "result_fingerprint": null,
+          "gate_status": "identity_review_needed",
+          "blockers": [
+            "Canonical identity and deduplication checks must pass before Clay enrichment"
+          ]
+        }
+      },
+      "paper_version": null
+    },
+    {
+      "paper_id": "PMID:29129157",
+      "title": "Thrombectomy 6 to 24 Hours after Stroke with a Mismatch between Deficit and Infarct",
+      "doi": "10.1056/NEJMoa1706442",
+      "source_url": "https://pubmed.ncbi.nlm.nih.gov/29129157/",
+      "publication_dates": {
+        "online": "2017-11-11",
+        "issue": "2018-01-04"
+      },
+      "paper_type": "Randomized clinical trial",
+      "research_context": "human",
+      "evidence_scope": "abstract_only_plus_metadata",
+      "retrieval_note": "Indexed PubMed abstract and metadata; direct page intermittently returned a browser-check interstitial.",
+      "full_text_reviewed": false,
+      "scope_status": "in_scope",
+      "scope_reason": "Clinical research on thrombectomy in selected ischemic-stroke patients directly matches medical neurology.",
+      "candidate": {
+        "candidate_name": "Raul G. Nogueira",
+        "author_identifiers": [],
+        "identity_status": "corroborated",
+        "identity_evidence": {
+          "sources": [
+            "https://pubmed.ncbi.nlm.nih.gov/29129157/",
+            "https://www.neurology.pitt.edu/people/raul-g-nogueira-md-faha-fsvin"
+          ],
+          "reason": "Official profile lists this exact DAWN publication and documents the historical Emory affiliation and move to Pittsburgh in early 2022."
+        },
+        "current_affiliation": {
+          "institution": "University of Pittsburgh School of Medicine / UPMC",
+          "role": "Professor; chief of Cerebrovascular Medicine; director of UPMC Stroke Institute",
+          "source_url": "https://www.neurology.pitt.edu/people/raul-g-nogueira-md-faha-fsvin",
+          "checked_date": "2026-12-07",
+          "verification": "Institutional page listing"
+        },
+        "historical_affiliations": [
+          {
+            "affiliation": "Emory University / Grady Memorial Hospital",
+            "paper_id": "PMID:29129157",
+            "source_url": "https://pubmed.ncbi.nlm.nih.gov/29129157/"
+          }
+        ],
+        "expertise_evidence": {
+          "subfield": "Stroke and cerebrovascular disease",
+          "supported_topic": "Acute ischemic stroke and endovascular thrombectomy research",
+          "paper_id": "PMID:29129157",
+          "source_urls": [
+            "https://pubmed.ncbi.nlm.nih.gov/29129157/",
+            "https://www.neurology.pitt.edu/people/raul-g-nogueira-md-faha-fsvin"
+          ],
+          "documented_individual_contribution": null,
+          "paper_version": null
+        },
+        "brief_alignment": "direct evidence",
+        "professional_contact": {
+          "email": null,
+          "institutional_profile_url": "https://www.neurology.pitt.edu/people/raul-g-nogueira-md-faha-fsvin",
+          "source_url": "https://www.neurology.pitt.edu/people/raul-g-nogueira-md-faha-fsvin",
+          "checked_date": "2026-12-07",
+          "verification_status": "Official profile/department route only; no direct email verified"
+        },
+        "uncertainties": [
+          "Persistent author identifier not verified; resolve before identity-based deduplication.",
+          "Exact individual contribution not established from the abstract.",
+          "Availability and willingness to participate unknown."
+        ],
+        "research_status": "ready_for_human_review",
+        "next_research_action": "Human review of identity, exact publication version and institutional domain; Clay enrichment and CRM lookup remain unexecuted placeholders.",
+        "public_openness_signal": {
+          "status": "explicit_offer",
+          "offer_scope": "lab_or_organization",
+          "summary": "NeuroPrecision Lab, which he co-leads, invites industry partnerships and research consultation. This is a lab-level invitation, not a personal consulting offer.",
+          "evidence": [
+            {
+              "source_url": "https://neuroprecisionlab.org/",
+              "source_reference": null,
+              "evidence_date": null,
+              "date_basis": "Undated public webpage; check date is recorded separately.",
+              "summary": "The lab invites industry partnerships on devices, biomarkers and decision support, and offers consultation through its statistical/data-science core. It lists Nogueira as founding co-director and co-PI."
+            },
+            {
+              "source_url": "https://www.neurology.pitt.edu/people/raul-g-nogueira-md-faha-fsvin",
+              "source_reference": null,
+              "evidence_date": null,
+              "date_basis": "Undated institutional profile; check date is recorded separately.",
+              "summary": "Pitt independently lists Nogueira as a founding co-director and co-PI of NeuroPrecision Lab."
+            },
+            {
+              "source_url": "https://pubmed.ncbi.nlm.nih.gov/41573331/",
+              "source_reference": null,
+              "evidence_date": "2025-07-05",
+              "date_basis": "Article publication date as listed in PubMed; collection September 2025. Underlying engagement dates unspecified.",
+              "summary": "The author disclosure reports fees for advisory consulting, including with Anaconda, Biogen, Boehringer Ingelheim, Cerenovus, and Genentech."
+            }
+          ],
+          "search_scope": {
+            "description": "Targeted consulting/availability/collaboration searches, Pitt profile, lab website, and publication disclosures.",
+            "key_source_urls": [
+              "https://www.neurology.pitt.edu/people/raul-g-nogueira-md-faha-fsvin",
+              "https://neuroprecisionlab.org/",
+              "https://pubmed.ncbi.nlm.nih.gov/41573331/"
+            ]
+          },
+          "checked_date": "2026-12-07",
+          "limitations": [
+            "The invitation concerns the lab and its services, not confirmed personal availability for paid AfterQuery tasks.",
+            "The paid-consulting disclosure does not establish that its engagements are current or that new ones are accepted.",
+            "No explicit individual offer of new paid consulting was located in this limited search."
+          ]
+        },
+        "afterquery_interest": {
+          "status": "unknown",
+          "project_context": null,
+          "conditions": null,
+          "evidence": [],
+          "checked_date": "2026-12-07",
+          "valid_until": null
+        },
+        "availability": {
+          "status": "unknown",
+          "hours_per_week": null,
+          "earliest_start_date": null,
+          "project_context": null,
+          "conditions": null,
+          "evidence": [],
+          "checked_date": "2026-12-07",
+          "valid_until": null
+        },
+        "automation_gate": {
+          "checked_date": "2026-12-07",
+          "identity_resolution_status": "identity_review_needed",
+          "identity_reason": "Missing corroborated identifiers or current identity evidence",
+          "automatic_record_write": "blocked_pending_identity_and_enrichment",
+          "field_freshness": {
+            "current_affiliation": {
+              "status": "fresh",
+              "last_content_validation": "2026-12-07",
+              "next_check": "2027-03-07"
+            },
+            "professional_contact": {
+              "status": "fresh",
+              "last_content_validation": "2026-12-07",
+              "next_check": "2027-03-07"
+            },
+            "public_openness_signal": {
+              "status": "fresh",
+              "last_content_validation": "2026-12-07",
+              "next_check": "2027-03-07"
+            },
+            "afterquery_interest": {
+              "status": "awaiting_explicit_confirmation",
+              "next_check": null
+            },
+            "availability": {
+              "status": "awaiting_explicit_confirmation",
+              "next_check": null
+            }
+          },
+          "assessment_note": "Local assessment of saved evidence only. Existing source-linked IDs were not silently promoted to verified mappings; no external lookup or new research was performed.",
+          "clay_enrichment_status": "not_run",
+          "paper_evidence_status": "paper_review_needed",
+          "paper_evidence_reason": "Exact publication version was not captured in the original research sample; establish it before canonical paper linking. Do not invent v1.",
+          "pending_requirements": [
+            "Corroborate canonical author identifiers for automatic identity resolution",
+            "Capture the explicit publication version",
+            "Source and validate the current institutional domain",
+            "Complete Clay enrichment only after a connection is separately implemented",
+            "Obtain a current CRM lookup and review the exact result before any proposal"
+          ]
+        },
+        "institution_domain": {
+          "value": null,
+          "source_url": null,
+          "checked_date": null
+        },
+        "clay_enrichment": {
+          "mode": "placeholder_only",
+          "execution_status": "not_executed",
+          "status": "not_run",
+          "live_calls": 0,
+          "cache_hit": false,
+          "request": null,
+          "result": null,
+          "result_fingerprint": null,
+          "gate_status": "identity_review_needed",
+          "blockers": [
+            "Canonical identity and deduplication checks must pass before Clay enrichment"
+          ]
+        }
+      },
+      "paper_version": null
+    },
+    {
+      "paper_id": "arXiv:1706.03762",
+      "paper_version": "v7",
+      "title": "Attention Is All You Need",
+      "source_url": "https://arxiv.org/abs/1706.03762",
+      "publication_dates": {
+        "first_submitted": "2017-06-12",
+        "version_date": "2023-08-02"
+      },
+      "paper_type": "arXiv manuscript/version record",
+      "research_context": "computational",
+      "evidence_scope": "abstract_only_plus_metadata",
+      "full_text_reviewed": false,
+      "scope_status": "out_of_scope",
+      "scope_reason": "Transformer research on translation and parsing; no neurological medical application in the abstract.",
+      "candidate": null
+    }
+  ],
+  "record_handoff": {
+    "applies_to": "Both candidate profiles",
+    "mode": "placeholder_only",
+    "execution_status": "not_executed",
+    "proposed_action": "enrichment_required",
+    "mock_record_id": null,
+    "remote_record_id": null,
+    "reason": "Clay enrichment has not run. Canonical identity, exact publication version and sourced domain checks are unresolved; a current mock CRM lookup and human review are also still required.",
+    "proposed_field_changes": "Sourced research profiles and public_openness_signal drafts only. Interest and availability remain unknown; do not overwrite any existing confirmed recruiting state.",
+    "destination_example": "Snowflake AFTERQUERY_EXAMPLE.ACADEMIC_EXPERTS"
+  },
+  "integration_status": {
+    "mcp": "placeholder_no_calls",
+    "clay": "placeholder_step_added_not_connected_or_executed",
+    "snowflake": "example_only_no_sql_executed",
+    "outreach": "not_sent"
+  },
+  "limitations": [
+    "Small, deliberately selected sample; no accuracy, recall, or production-reliability estimate.",
+    "Paper URLs were supplied for the test; broad discovery, author enumeration, and recurring monitoring were not tested.",
+    "Model/tool execution occurred in this chat; Clay runtime, credit use, retries, and integrations were not tested.",
+    "Paper analysis used abstracts and metadata, not full-text contribution statements.",
+    "Research relevance is not a hiring decision or evidence of recruitability.",
+    "Public-signal review is search-limited; disclosure publication dates are not engagement dates, and lab invitations do not establish personal availability. No existing applications or private correspondence were reviewed."
+  ],
+  "public_signal_check": {
+    "checked_date": "2026-12-07",
+    "method": "Read-only public-source review of both existing expert profiles. No outreach, forms submitted, private records accessed, or integration calls.",
+    "findings": {
+      "documented_activity_only": 1,
+      "explicit_lab_level_invitation": 1,
+      "confirmed_afterquery_interest": 0,
+      "confirmed_personal_availability": 0
+    },
+    "interpretation": "Public evidence supports contextual signals only. Unknown interest/availability reflects this research record and must not overwrite any existing recruiter-confirmed values."
+  },
+  "guardrail_assessment": {
+    "mode": "offline_local_assessment",
+    "policy_version": "neurology-guardrails-v1",
+    "live_calls": 0,
+    "outreach_sent": false,
+    "production_status": "not_connected"
+  },
+  "clay_enrichment_summary": {
+    "mode": "placeholder_only",
+    "profiles_pending": 2,
+    "profiles_enriched": 0,
+    "verified_emails_added": 0,
+    "live_calls": 0,
+    "crm_writes": 0
+  }
+}
