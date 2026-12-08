@@ -258,7 +258,7 @@
   "clay_enrichment_step": {
     "mode": "placeholder_only",
     "implementation": "src/afterquery_sourcing/clay_enrichment.py",
-    "instructions": "prompts/clay-enrichment.txt",
+    "instructions": "src/afterquery_sourcing/prompts/clay-enrichment.txt",
     "contract": "src/afterquery_sourcing/data/clay-enrichment-contract.json",
     "required_before_crm_handoff": true,
     "requested_fields": [

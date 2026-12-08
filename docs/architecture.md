@@ -1,6 +1,6 @@
 # Architecture
 
-The system separates research assertions from deterministic checks. The research prompt describes what to investigate; the Python package decides whether supplied records can advance, should be reused, or need review. There is no model runner or network adapter in this repository.
+The AfterQuery Academic Expert Sourcing Agent is a single research agent with a packaged instruction bundle, deterministic evidence checks, and local improvement memory. It screens papers, researches authors, and prepares evidence-backed contact proposals. The Python package assembles its instructions and decides whether supplied records can advance, should be reused, or need review. A model runner and live network adapters are not connected.
 
 ```text
 Paper and author research
@@ -22,6 +22,10 @@ Proposed field changes (never executed)
 ```
 
 ## Module responsibilities
+
+`agent.py` composes the canonical research and handoff instructions with approved research reminders for one context. It emits the base fingerprint, revision ID, and final prompt fingerprint. An explicit candidate preview can be generated for evaluation without changing the active revision. This is instruction preparation, not model execution.
+
+`improvement.py` stores reviewed corrections, candidate revisions, paired evaluations, and activation/rollback history in local SQLite tables. It selects narrow lessons from a fixed catalog and requires reviewed improvement before promotion. It neither invents evaluation labels nor trains model weights. [The improvement contract](improvement.md) defines the inputs and promotion gates.
 
 `research_guardrails.py` owns a local SQLite checkpoint database. It stores expert identifiers, publication aliases, expert/publication/version links, evidence history, review items, runs, and request reservations. Callers supply an explicit `as_of` date and must inspect each operation's result before continuing.
 
@@ -88,5 +92,7 @@ Every returned change set has `execution_status=not_executed` and no remote reco
 SQLite keeps the prototype inspectable and permits restart and concurrency tests without running another service. It is local checkpoint state, not an expert warehouse or a distributed coordination system. The example Snowflake schema is separate and is never executed by these modules.
 
 The runtime uses only the standard library. String statuses and JSON-shaped records keep the boundary explicit without introducing an agent framework. The cost is that callers must handle status results and supply genuine source corroboration consistently.
+
+The improvement loop adapts research reminders, not model weights or core policy. The baseline fingerprint covers packaged prompts, policies, and the enforcement/composition code. Catalog changes, stale evaluations, or another active revision invalidate the corresponding promotion assumptions. Fixed lessons keep reviewer and source text out of executable instructions, but limit adaptation to the existing research requirements.
 
 The test suite exercises local failure handling and repeat behavior. It does not establish source truth, model reliability, provider pricing, or scale. Those require real adapters and a representative end-to-end evaluation before deployment.

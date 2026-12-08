@@ -40,3 +40,5 @@ jobs:
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/wheel-venv/bin/python" -m unittest discover -s "$GITHUB_WORKSPACE/tests" -v
           "$RUNNER_TEMP/wheel-venv/bin/afterquery-demo" --as-of 2026-12-07 --output "$RUNNER_TEMP/guardrails-demo.json"
+          "$RUNNER_TEMP/wheel-venv/bin/afterquery-agent-prompt" --as-of 2026-12-07 --output "$RUNNER_TEMP/agent-prompt.json"
+          "$RUNNER_TEMP/wheel-venv/bin/afterquery-improvement-demo" --as-of 2026-12-07 --output "$RUNNER_TEMP/improvement-demo.json"

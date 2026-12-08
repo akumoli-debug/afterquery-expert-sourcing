@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "afterquery-sourcing"
-version = "0.1.0"
-description = "Evidence and enrichment checkpoints for academic expert sourcing"
+version = "0.2.0"
+description = "Academic expert sourcing agent with reviewed feedback adaptation"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
@@ -16,13 +16,15 @@ dev = ["build==1.6.1", "ruff==0.17.6"]
 
 [project.scripts]
 afterquery-demo = "afterquery_sourcing.demo:main"
+afterquery-agent-prompt = "afterquery_sourcing.agent:main"
+afterquery-improvement-demo = "afterquery_sourcing.improvement_demo:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 namespaces = false
 
 [tool.setuptools.package-data]
-afterquery_sourcing = ["data/*.json"]
+afterquery_sourcing = ["data/*.json", "prompts/*.txt"]
 
 [tool.ruff]
 target-version = "py311"

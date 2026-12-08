@@ -2,7 +2,7 @@
 
 The workflow uses one research agent and local validation code. Clay, MCP, CRM, and Snowflake connections remain disabled placeholders. The Python modules make no network calls, send no outreach, and do not execute the Snowflake example. SQLite stores local checkpoint state; it is not the production expert database.
 
-Repository paths below refer to the project root. The research checks live in `src/afterquery_sourcing/research_guardrails.py`; the mock contact-enrichment step lives in `src/afterquery_sourcing/clay_enrichment.py`. See [the enrichment instructions](../prompts/clay-enrichment.txt) for its input and response contract.
+Repository paths below refer to the project root. The research checks live in `src/afterquery_sourcing/research_guardrails.py`; the mock contact-enrichment step lives in `src/afterquery_sourcing/clay_enrichment.py`. See [the enrichment instructions](../src/afterquery_sourcing/prompts/clay-enrichment.txt) for its input and response contract.
 
 ## Identity and evidence rules
 
@@ -86,6 +86,12 @@ afterquery-demo --as-of 2026-12-07 --output /tmp/afterquery-guardrails-demo.json
 ```
 
 The tests and demo make no network calls. The demo uses synthetic records and a temporary SQLite database, which it removes on completion. Its report contains outcomes only. The real research profiles are in `examples/neurology-research.json`; tests do not assign verified identities or completed enrichment to them.
+
+## Reviewed agent improvements
+
+Use `afterquery-agent-prompt` to assemble the agent's canonical instructions and active lessons for a research context. Preserve the returned `base_fingerprint` and `revision_id` with each run. After review, record corrections through `ImprovementStore`; the agent's own confidence is not reviewer feedback. See [the improvement contract](improvement.md) for proposal, evaluation, approval, and rollback requirements.
+
+The instruction composer does not run a model. Candidate previews remain inactive until the exact evaluated revision is approved. Synthetic examples cannot activate lessons; existing evidence and connection requirements remain in force.
 
 ## Deployment boundary
 

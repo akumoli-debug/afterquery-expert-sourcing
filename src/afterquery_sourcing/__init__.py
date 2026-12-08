@@ -1,1 +1,1 @@
-"""Local evidence checks and mock contact enrichment for academic expert sourcing."""
+"""Academic expert sourcing agent with evidence checks and reviewed adaptation."""

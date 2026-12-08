@@ -1,0 +1,16 @@
+{
+  "mode": "offline_synthetic_demonstration",
+  "as_of": "2026-12-07",
+  "feedback_cases": 3,
+  "candidate_lessons": [
+    "affiliation_error"
+  ],
+  "preview_mode": "candidate_preview",
+  "supplied_evaluation_status": "passed",
+  "activation": "blocked",
+  "activation_reason": "Synthetic fixtures cannot activate a revision",
+  "active_revision": "baseline",
+  "live_calls": 0,
+  "real_performance_improvement_established": false,
+  "limits": "Fictional labels exercise promotion rules; no model evaluation was run."
+}
