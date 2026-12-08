@@ -1,6 +1,6 @@
 # AfterQuery Academic Expert Sourcing Agent
 
-An agent prototype that finds academic experts through medical neurology papers and prepares evidence-backed profiles for AfterQuery's recruiting team.
+An agent that finds academic experts through medical neurology papers and prepares evidence-backed profiles for AfterQuery's recruiting team.
 
 One research agent screens papers, investigates authors, checks public collaboration signals, and prepares a contact handoff. Its packaged instructions work with Python checks for identity, evidence freshness, request budgets, and contact enrichment. A local improvement memory can adapt those instructions using reviewed feedback.
 
