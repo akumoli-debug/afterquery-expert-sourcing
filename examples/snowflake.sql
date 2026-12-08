@@ -78,6 +78,6 @@ CREATE TABLE IF NOT EXISTS AFTERQUERY_EXAMPLE.ACADEMIC_EXPERTS.RECRUITING_STATE 
 -- Consulting disclosures and collaboration history do not set confirmed
 -- AfterQuery interest or capacity. Supplied direct evidence can support a
 -- proposed recruiting-state change for human review, never an automatic write.
--- research_guardrails.py provides an offline local checkpoint prototype.
+-- src/afterquery_sourcing/research_guardrails.py provides an offline local checkpoint prototype.
 -- Production adapters must enforce its alias, evidence, review and budget rules
 -- against shared production state; this schema does not enable those adapters.

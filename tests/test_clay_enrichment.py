@@ -2,30 +2,36 @@
 
 All enrichment, lookup and approval evidence is explicitly synthetic. These
 tests make no service calls and never change the saved research contacts.
-Run from this directory: python3 -m unittest -v test_clay_enrichment.py
+Run from the repository root: python3 -m unittest discover -s tests -v
 """
 
+import json
+import unittest
 from copy import deepcopy
 from datetime import date, timedelta
-import json
 from pathlib import Path
-import unittest
 from unittest.mock import patch
 
-from clay_enrichment import (
+from afterquery_sourcing.clay_enrichment import (
     enrich_placeholder,
     prepare_request,
     propose_crm_handoff,
 )
 
-
 AS_OF = "2026-12-07"
 EMAIL = "synthetic.researcher@university.example"
 SOURCE = "https://university.example/people/synthetic-researcher"
 PROTECTED_FIELDS = {
-    "afterquery_interest", "availability", "recruiter_notes", "optout",
-    "opt_out", "do_not_contact", "opt_out_or_suppression", "recruiter_owner",
-    "outreach_history", "human_review_decision",
+    "afterquery_interest",
+    "availability",
+    "recruiter_notes",
+    "optout",
+    "opt_out",
+    "do_not_contact",
+    "opt_out_or_suppression",
+    "recruiter_owner",
+    "outreach_history",
+    "human_review_decision",
 }
 
 
@@ -41,7 +47,7 @@ def orcid(number=1):
         total = (total + int(digit)) * 2
     check = (12 - total % 11) % 11
     value = digits + ("X" if check == 10 else str(check))
-    return "-".join(value[index:index + 4] for index in range(0, 16, 4))
+    return "-".join(value[index : index + 4] for index in range(0, 16, 4))
 
 
 def profile_fixture():
@@ -50,16 +56,22 @@ def profile_fixture():
         "identity_status": "corroborated",
         "automation_gate": {"identity_resolution_status": "matched"},
         "candidate_name": "Synthetic Researcher",
-        "author_identifiers": [{
-            "namespace": "orcid", "value": orcid(),
-            "verified": True, "source": SOURCE,
-        }],
+        "author_identifiers": [
+            {
+                "namespace": "orcid",
+                "value": orcid(),
+                "verified": True,
+                "source": SOURCE,
+            }
+        ],
         "current_affiliation": {
-            "institution": "Synthetic University", "source_url": SOURCE,
+            "institution": "Synthetic University",
+            "source_url": SOURCE,
             "checked_date": AS_OF,
         },
         "institution_domain": {
-            "value": "university.example", "source_url": SOURCE,
+            "value": "university.example",
+            "source_url": SOURCE,
             "checked_date": AS_OF,
         },
         "professional_contact": {"email": EMAIL, "source_url": SOURCE},
@@ -89,7 +101,8 @@ class ClayPlaceholderTests(unittest.TestCase):
         self.assertEqual(prepared["status"], "ready")
         request = prepared["request"]
         return {
-            "mode": "mock", "status": "completed",
+            "mode": "mock",
+            "status": "completed",
             "expert_id": request["expert_id"],
             "request_fingerprint": request["request_fingerprint"],
             "enriched_at": AS_OF,
@@ -102,7 +115,9 @@ class ClayPlaceholderTests(unittest.TestCase):
                 "evidence": proof("This identifier belongs to Synthetic Researcher."),
             },
             "work_email": {
-                "email": EMAIL, "type": "professional", "origin": "published",
+                "email": EMAIL,
+                "type": "professional",
+                "origin": "published",
                 "source": SOURCE,
                 "ownership_evidence": {
                     **proof("The institutional profile publishes this expert's email."),
@@ -111,7 +126,9 @@ class ClayPlaceholderTests(unittest.TestCase):
                     "identifiers": deepcopy(request["author_identifiers"]),
                 },
                 "verification": {
-                    "email": EMAIL, "status": "valid", "verified_at": AS_OF,
+                    "email": EMAIL,
+                    "status": "valid",
+                    "verified_at": AS_OF,
                     "provider": "synthetic_mock_verifier",
                     "source_reference": "mock:verification:fixture-one",
                 },
@@ -126,15 +143,18 @@ class ClayPlaceholderTests(unittest.TestCase):
 
     def review(self, enrichment):
         return {
-            "mode": "mock", "approved": True,
+            "mode": "mock",
+            "approved": True,
             "result_fingerprint": enrichment["result_fingerprint"],
         }
 
     def lookup(self, record=None):
         request = prepare_request(self.profile, AS_OF)["request"]
         snapshot = {
-            "mode": "mock", "expert_id": request["expert_id"],
-            "request_fingerprint": request["request_fingerprint"], "checked_at": AS_OF,
+            "mode": "mock",
+            "expert_id": request["expert_id"],
+            "request_fingerprint": request["request_fingerprint"],
+            "checked_at": AS_OF,
         }
         if record is None:
             return {**snapshot, "status": "no_match", "records": []}
@@ -185,14 +205,28 @@ class ClayPlaceholderTests(unittest.TestCase):
             (("automation_gate", "identity_resolution_status"), "identity_review_needed"),
             (("author_identifiers",), []),
             (("author_identifiers",), [None]),
-            (("author_identifiers",), [{
-                "namespace": "orcid", "value": orcid(),
-                "verified": False, "source": SOURCE,
-            }]),
-            (("author_identifiers",), [{
-                "namespace": "orcid", "value": "0000-0000-0000-0000",
-                "verified": True, "source": SOURCE,
-            }]),
+            (
+                ("author_identifiers",),
+                [
+                    {
+                        "namespace": "orcid",
+                        "value": orcid(),
+                        "verified": False,
+                        "source": SOURCE,
+                    }
+                ],
+            ),
+            (
+                ("author_identifiers",),
+                [
+                    {
+                        "namespace": "orcid",
+                        "value": "0000-0000-0000-0000",
+                        "verified": True,
+                        "source": SOURCE,
+                    }
+                ],
+            ),
         ]
         for path, value in variants:
             with self.subTest(path=path, value=value):
@@ -257,27 +291,35 @@ class ClayPlaceholderTests(unittest.TestCase):
             (("person_match", "status"), "ambiguous"),
             (("person_match", "identifiers"), []),
             (("person_match", "identifiers"), [{"namespace": "orcid", "value": orcid(2)}]),
-            (("person_match", "identifiers"), [
-                {"namespace": "orcid", "value": orcid()},
-                {"namespace": "orcid", "value": orcid(2)},
-            ]),
+            (
+                ("person_match", "identifiers"),
+                [
+                    {"namespace": "orcid", "value": orcid()},
+                    {"namespace": "orcid", "value": orcid(2)},
+                ],
+            ),
         ]
         for path, value in variants:
             with self.subTest(path=path, value=value):
                 response = self.response()
                 set_path(response, path, value)
                 self.assert_rejected(response)
-        self.profile["author_identifiers"].append({
-            "namespace": "openalex", "value": "A123456789",
-            "verified": True, "source": SOURCE,
-        })
+        self.profile["author_identifiers"].append(
+            {
+                "namespace": "openalex",
+                "value": "A123456789",
+                "verified": True,
+                "source": SOURCE,
+            }
+        )
         incomplete = self.response()
         incomplete["person_match"]["identifiers"] = [{"namespace": "orcid", "value": orcid()}]
         self.assert_rejected(incomplete)
 
     def test_failure_no_match_and_ambiguity_are_not_success(self):
         for status, expected in (
-            ("failed", "failed_mock"), ("no_match", "no_match_mock"),
+            ("failed", "failed_mock"),
+            ("no_match", "no_match_mock"),
             ("ambiguous", "review_needed"),
         ):
             with self.subTest(status=status):
@@ -311,7 +353,8 @@ class ClayPlaceholderTests(unittest.TestCase):
                 self.assert_rejected(response)
         role_address = self.response()
         for path in (
-            ("work_email", "email"), ("work_email", "ownership_evidence", "email"),
+            ("work_email", "email"),
+            ("work_email", "ownership_evidence", "email"),
             ("work_email", "verification", "email"),
         ):
             set_path(role_address, path, "info@university.example")
@@ -357,18 +400,24 @@ class ClayPlaceholderTests(unittest.TestCase):
 
     def test_ownership_evidence_is_bound_to_the_exact_expert_and_all_identifiers(self):
         for key, value in (
-            ("expert_id", None), ("expert_id", "different_expert"),
-            ("identifiers", None), ("identifiers", []),
+            ("expert_id", None),
+            ("expert_id", "different_expert"),
+            ("identifiers", None),
+            ("identifiers", []),
             ("identifiers", [{"namespace": "orcid", "value": orcid(2)}]),
         ):
             with self.subTest(key=key, value=value):
                 response = self.response()
                 response["work_email"]["ownership_evidence"][key] = value
                 self.assert_rejected(response)
-        self.profile["author_identifiers"].append({
-            "namespace": "openalex", "value": "A123456789",
-            "verified": True, "source": SOURCE,
-        })
+        self.profile["author_identifiers"].append(
+            {
+                "namespace": "openalex",
+                "value": "A123456789",
+                "verified": True,
+                "source": SOURCE,
+            }
+        )
         incomplete = self.response()
         incomplete["work_email"]["ownership_evidence"]["identifiers"] = [
             {"namespace": "orcid", "value": orcid()},
@@ -421,12 +470,16 @@ class ClayPlaceholderTests(unittest.TestCase):
             (self.profile, "2027-01-06", cached),
             (self.profile, AS_OF, tampered),
         ):
-            with self.subTest(as_of=as_of, changed=profile != self.profile, tampered=cache != cached):
+            with self.subTest(
+                as_of=as_of, changed=profile != self.profile, tampered=cache != cached
+            ):
                 result = enrich_placeholder(profile, as_of, cached_result=cache)
                 self.assertEqual(result["status"], "not_run")
                 self.assertFalse(result["cache_hit"])
                 self.assertFalse(result.get("result"))
-        renewed = enrich_placeholder(changed, AS_OF, mock_response=self.response(changed), cached_result=cached)
+        renewed = enrich_placeholder(
+            changed, AS_OF, mock_response=self.response(changed), cached_result=cached
+        )
         self.assertEqual(renewed["status"], "completed_mock")
         self.assertFalse(renewed["cache_hit"])
 
@@ -439,22 +492,26 @@ class ClayPlaceholderTests(unittest.TestCase):
         ):
             with self.subTest(as_of=as_of, enrichment=enrichment.get("status")):
                 proposal = propose_crm_handoff(
-                    self.profile, enrichment, as_of, mock_lookup=self.lookup(),
+                    self.profile,
+                    enrichment,
+                    as_of,
+                    mock_lookup=self.lookup(),
                     human_review=self.review(completed),
                 )
                 self.assert_proposal(proposal, "enrichment_required")
 
     def test_lookup_is_required_and_ambiguous_or_contradictory_records_block(self):
         completed = self.completed()
-        self.assert_proposal(
-            propose_crm_handoff(self.profile, completed, AS_OF), "lookup_required"
-        )
+        self.assert_proposal(propose_crm_handoff(self.profile, completed, AS_OF), "lookup_required")
         self.assert_proposal(
             propose_crm_handoff(
-                self.profile, completed, AS_OF,
+                self.profile,
+                completed,
+                AS_OF,
                 mock_lookup={"mode": "live", "status": "no_match", "records": []},
                 human_review=self.review(completed),
-            ), "lookup_required",
+            ),
+            "lookup_required",
         )
         conflict = self.record()
         conflict["author_identifiers"].append({"namespace": "orcid", "value": orcid(2)})
@@ -463,21 +520,32 @@ class ClayPlaceholderTests(unittest.TestCase):
         for lookup in (
             {**self.lookup(), "status": "ambiguous", "records": [self.record(), self.record()]},
             {**self.lookup(), "status": "matched", "records": [self.record(), self.record()]},
-            self.lookup(conflict), self.lookup(stale),
+            self.lookup(conflict),
+            self.lookup(stale),
         ):
             with self.subTest(lookup=lookup):
                 proposal = propose_crm_handoff(
-                    self.profile, completed, AS_OF, mock_lookup=lookup,
+                    self.profile,
+                    completed,
+                    AS_OF,
+                    mock_lookup=lookup,
                     human_review=self.review(completed),
                 )
                 self.assert_proposal(proposal, "identity_review_needed")
-        self.profile["author_identifiers"].append({
-            "namespace": "openalex", "value": "A123456789",
-            "verified": True, "source": SOURCE,
-        })
+        self.profile["author_identifiers"].append(
+            {
+                "namespace": "openalex",
+                "value": "A123456789",
+                "verified": True,
+                "source": SOURCE,
+            }
+        )
         completed = self.completed()
         incomplete_match = propose_crm_handoff(
-            self.profile, completed, AS_OF, mock_lookup=self.lookup(self.record()),
+            self.profile,
+            completed,
+            AS_OF,
+            mock_lookup=self.lookup(self.record()),
             human_review=self.review(completed),
         )
         self.assert_proposal(incomplete_match, "identity_review_needed")
@@ -496,7 +564,10 @@ class ClayPlaceholderTests(unittest.TestCase):
                 record = self.record()
                 record["identity_evidence"][key] = value
                 proposal = propose_crm_handoff(
-                    self.profile, completed, AS_OF, mock_lookup=self.lookup(record),
+                    self.profile,
+                    completed,
+                    AS_OF,
+                    mock_lookup=self.lookup(record),
                     human_review=self.review(completed),
                 )
                 self.assert_proposal(proposal, "identity_review_needed")
@@ -514,24 +585,34 @@ class ClayPlaceholderTests(unittest.TestCase):
                     lookup = self.lookup(record)
                     lookup[key] = value
                     proposal = propose_crm_handoff(
-                        self.profile, completed, AS_OF, mock_lookup=lookup,
+                        self.profile,
+                        completed,
+                        AS_OF,
+                        mock_lookup=lookup,
                         human_review=self.review(completed),
                     )
                     self.assert_placeholder(proposal)
                     self.assertIsNone(proposal["remote_record_id"])
-                    self.assertIn(proposal["proposed_action"], {"lookup_required", "identity_review_needed"})
+                    self.assertIn(
+                        proposal["proposed_action"], {"lookup_required", "identity_review_needed"}
+                    )
                     self.assertFalse(proposal.get("proposed_field_changes"))
 
     def test_human_approval_must_be_explicit_mock_and_bound_to_result(self):
         completed = self.completed()
         for review in (
-            None, {**self.review(completed), "approved": False},
+            None,
+            {**self.review(completed), "approved": False},
             {**self.review(completed), "mode": "live"},
             {**self.review(completed), "result_fingerprint": "another_result"},
         ):
             with self.subTest(review=review):
                 proposal = propose_crm_handoff(
-                    self.profile, completed, AS_OF, mock_lookup=self.lookup(), human_review=review,
+                    self.profile,
+                    completed,
+                    AS_OF,
+                    mock_lookup=self.lookup(),
+                    human_review=review,
                 )
                 self.assert_proposal(proposal, "human_review_required")
 
@@ -539,8 +620,12 @@ class ClayPlaceholderTests(unittest.TestCase):
         completed = self.completed()
         lookup, review = self.lookup(), self.review(completed)
         before = deepcopy((self.profile, completed, lookup, review))
-        first = propose_crm_handoff(self.profile, completed, AS_OF, mock_lookup=lookup, human_review=review)
-        second = propose_crm_handoff(self.profile, completed, AS_OF, mock_lookup=lookup, human_review=review)
+        first = propose_crm_handoff(
+            self.profile, completed, AS_OF, mock_lookup=lookup, human_review=review
+        )
+        second = propose_crm_handoff(
+            self.profile, completed, AS_OF, mock_lookup=lookup, human_review=review
+        )
         self.assert_proposal(first, "insert")
         self.assertTrue(first["proposal_key"])
         self.assertEqual(first["proposal_key"], second["proposal_key"])
@@ -554,14 +639,24 @@ class ClayPlaceholderTests(unittest.TestCase):
         lookup = self.lookup(record)
         before = deepcopy(lookup)
         update = propose_crm_handoff(
-            self.profile, completed, AS_OF, mock_lookup=lookup, human_review=self.review(completed),
+            self.profile,
+            completed,
+            AS_OF,
+            mock_lookup=lookup,
+            human_review=self.review(completed),
         )
         self.assert_proposal(update, "update")
         self.assertTrue(PROTECTED_FIELDS.isdisjoint(update["proposed_field_changes"]))
         self.assertEqual(lookup, before)
-        record["professional_contact"] = {"email": "existing@university.example", "source_url": SOURCE}
+        record["professional_contact"] = {
+            "email": "existing@university.example",
+            "source_url": SOURCE,
+        }
         proposal = propose_crm_handoff(
-            self.profile, completed, AS_OF, mock_lookup=self.lookup(record),
+            self.profile,
+            completed,
+            AS_OF,
+            mock_lookup=self.lookup(record),
             human_review=self.review(completed),
         )
         self.assert_proposal(proposal, "contact_review_needed")
@@ -572,15 +667,26 @@ class ClayPlaceholderTests(unittest.TestCase):
         completed = self.completed()
         record = self.record()
         first = propose_crm_handoff(
-            self.profile, completed, AS_OF, mock_lookup=self.lookup(record),
+            self.profile,
+            completed,
+            AS_OF,
+            mock_lookup=self.lookup(record),
             human_review=self.review(completed),
         )
         self.assert_proposal(first, "update")
         for field, change in first["proposed_field_changes"].items():
-            record[field] = deepcopy(change["proposed_value"] if isinstance(change, dict) and "proposed_value" in change
-                                     else change["after"] if isinstance(change, dict) and "after" in change else change)
+            record[field] = deepcopy(
+                change["proposed_value"]
+                if isinstance(change, dict) and "proposed_value" in change
+                else change["after"]
+                if isinstance(change, dict) and "after" in change
+                else change
+            )
         second = propose_crm_handoff(
-            self.profile, completed, AS_OF, mock_lookup=self.lookup(record),
+            self.profile,
+            completed,
+            AS_OF,
+            mock_lookup=self.lookup(record),
             human_review=self.review(completed),
         )
         self.assert_proposal(second, "unchanged")
@@ -592,7 +698,10 @@ class ClayPlaceholderTests(unittest.TestCase):
             with self.subTest(record=value):
                 lookup = {**self.lookup(), "status": "matched", "records": [value]}
                 proposal = propose_crm_handoff(
-                    self.profile, completed, AS_OF, mock_lookup=lookup,
+                    self.profile,
+                    completed,
+                    AS_OF,
+                    mock_lookup=lookup,
                     human_review=self.review(completed),
                 )
                 self.assert_proposal(proposal, "identity_review_needed")
@@ -603,7 +712,9 @@ class ClayPlaceholderTests(unittest.TestCase):
             with self.subTest(kind="identity_status", value=value):
                 profile = deepcopy(self.profile)
                 profile["automation_gate"]["identity_resolution_status"] = value
-                self.assertEqual(prepare_request(profile, AS_OF)["status"], "identity_review_needed")
+                self.assertEqual(
+                    prepare_request(profile, AS_OF)["status"], "identity_review_needed"
+                )
             for path in (("status",), ("work_email", "origin"), ("work_email", "source")):
                 with self.subTest(kind="response", path=path, value=value):
                     response = self.response()
@@ -621,16 +732,22 @@ class ClayPlaceholderTests(unittest.TestCase):
         completed = self.completed()
         cache = deepcopy(completed)
         cache["result"]["extra"] = float("nan")
-        self.assertEqual(enrich_placeholder(self.profile, AS_OF, cached_result=cache)["status"], "not_run")
-        self.assert_proposal(
-            propose_crm_handoff(self.profile, cache, AS_OF), "enrichment_required"
+        self.assertEqual(
+            enrich_placeholder(self.profile, AS_OF, cached_result=cache)["status"], "not_run"
         )
+        self.assert_proposal(propose_crm_handoff(self.profile, cache, AS_OF), "enrichment_required")
         lookup = self.lookup()
         lookup["extra"] = float("nan")
-        self.assert_proposal(propose_crm_handoff(
-            self.profile, completed, AS_OF, mock_lookup=lookup,
-            human_review=self.review(completed),
-        ), "lookup_required")
+        self.assert_proposal(
+            propose_crm_handoff(
+                self.profile,
+                completed,
+                AS_OF,
+                mock_lookup=lookup,
+                human_review=self.review(completed),
+            ),
+            "lookup_required",
+        )
 
     def test_existing_verification_requires_well_formed_exact_email_evidence(self):
         completed = self.completed()
@@ -638,9 +755,12 @@ class ClayPlaceholderTests(unittest.TestCase):
         variants = [None, [], {}, "valid"] + [
             {**verification, key: value}
             for key, value in (
-                ("email", "another@university.example"), ("email", None),
-                ("provider", None), ("source_reference", {}),
-                ("verified_at", "2026-12-08"), ("verified_at", None),
+                ("email", "another@university.example"),
+                ("email", None),
+                ("provider", None),
+                ("source_reference", {}),
+                ("verified_at", "2026-12-08"),
+                ("verified_at", None),
                 ("valid_until", []),
             )
         ]
@@ -649,7 +769,10 @@ class ClayPlaceholderTests(unittest.TestCase):
                 record = self.record()
                 record["professional_contact"] = {"email": EMAIL, "verification": value}
                 proposal = propose_crm_handoff(
-                    self.profile, completed, AS_OF, mock_lookup=self.lookup(record),
+                    self.profile,
+                    completed,
+                    AS_OF,
+                    mock_lookup=self.lookup(record),
                     human_review=self.review(completed),
                 )
                 self.assert_proposal(proposal, "contact_review_needed")
@@ -666,10 +789,16 @@ class ClayPlaceholderTests(unittest.TestCase):
                     record = self.record()
                     record["professional_contact"] = {
                         "email": EMAIL,
-                        "verification": {**self.response()["work_email"]["verification"], "status": old_status},
+                        "verification": {
+                            **self.response()["work_email"]["verification"],
+                            "status": old_status,
+                        },
                     }
                     proposal = propose_crm_handoff(
-                        self.profile, completed, AS_OF, mock_lookup=self.lookup(record),
+                        self.profile,
+                        completed,
+                        AS_OF,
+                        mock_lookup=self.lookup(record),
                         human_review=self.review(completed),
                     )
                     self.assert_proposal(proposal, "contact_review_needed")
@@ -680,31 +809,45 @@ class ClayPlaceholderTests(unittest.TestCase):
         record = self.record()
         record["research_review_status"] = "reviewed_by_recruiter"
         record["professional_contact"] = {
-            "email": EMAIL, "human_note": "Use this person's preferred title.",
+            "email": EMAIL,
+            "human_note": "Use this person's preferred title.",
             "other_contacts": [{"kind": "public_profile", "url": SOURCE}],
-            "verification": {**completed["result"]["work_email"]["verification"], "valid_until": AS_OF},
+            "verification": {
+                **completed["result"]["work_email"]["verification"],
+                "valid_until": AS_OF,
+            },
         }
         before = deepcopy(record)
         proposal = propose_crm_handoff(
-            self.profile, completed, AS_OF, mock_lookup=self.lookup(record),
+            self.profile,
+            completed,
+            AS_OF,
+            mock_lookup=self.lookup(record),
             human_review=self.review(completed),
         )
         self.assert_proposal(proposal, "update")
         contact = proposal["proposed_field_changes"]["professional_contact"]
         self.assertNotIn("valid_until", contact["verification"])
         self.assertEqual(contact["human_note"], record["professional_contact"]["human_note"])
-        self.assertEqual(contact["other_contacts"], record["professional_contact"]["other_contacts"])
+        self.assertEqual(
+            contact["other_contacts"], record["professional_contact"]["other_contacts"]
+        )
         self.assertNotIn("research_review_status", proposal["proposed_field_changes"])
         self.assertEqual(record, before)
 
     def test_new_inserts_start_in_research_review(self):
         completed = self.completed()
         proposal = propose_crm_handoff(
-            self.profile, completed, AS_OF, mock_lookup=self.lookup(),
+            self.profile,
+            completed,
+            AS_OF,
+            mock_lookup=self.lookup(),
             human_review=self.review(completed),
         )
         self.assert_proposal(proposal, "insert")
-        self.assertEqual(proposal["proposed_field_changes"]["research_review_status"], "ready_for_human_review")
+        self.assertEqual(
+            proposal["proposed_field_changes"]["research_review_status"], "ready_for_human_review"
+        )
 
     def test_maximum_iso_date_does_not_overflow_freshness_checks(self):
         profile = deepcopy(self.profile)
@@ -715,22 +858,36 @@ class ClayPlaceholderTests(unittest.TestCase):
 
     def test_malformed_or_newer_existing_metadata_requires_review(self):
         completed = self.completed()
-        for value in ([], "complete", {"status": "completed_mock"},
-                      {"status": "completed_mock", "enriched_at": "2026-12-08"}):
+        for value in (
+            [],
+            "complete",
+            {"status": "completed_mock"},
+            {"status": "completed_mock", "enriched_at": "2026-12-08"},
+        ):
             with self.subTest(metadata=value):
                 record = self.record()
                 record["clay_enrichment"] = value
-                self.assert_proposal(propose_crm_handoff(
-                    self.profile, completed, AS_OF, mock_lookup=self.lookup(record),
-                    human_review=self.review(completed),
-                ), "contact_review_needed")
+                self.assert_proposal(
+                    propose_crm_handoff(
+                        self.profile,
+                        completed,
+                        AS_OF,
+                        mock_lookup=self.lookup(record),
+                        human_review=self.review(completed),
+                    ),
+                    "contact_review_needed",
+                )
 
     def test_existing_contact_sources_and_ownership_cannot_hide_conflicts(self):
         completed = self.completed()
         ownership = completed["result"]["work_email"]["ownership_evidence"]
         variants = [{"source": []}, {"source_url": {}}] + [
-            {"ownership_evidence": value} for value in (
-                None, [], {}, {**ownership, "expert_id": "different_expert"},
+            {"ownership_evidence": value}
+            for value in (
+                None,
+                [],
+                {},
+                {**ownership, "expert_id": "different_expert"},
                 {**ownership, "email": "different@university.example"},
                 {**ownership, "validated_at": "2026-12-08"},
                 {**ownership, "valid_until": []},
@@ -740,13 +897,23 @@ class ClayPlaceholderTests(unittest.TestCase):
             with self.subTest(fields=fields):
                 record = self.record()
                 record["professional_contact"] = {"email": EMAIL, **fields}
-                self.assert_proposal(propose_crm_handoff(
-                    self.profile, completed, AS_OF, mock_lookup=self.lookup(record),
-                    human_review=self.review(completed),
-                ), "contact_review_needed")
+                self.assert_proposal(
+                    propose_crm_handoff(
+                        self.profile,
+                        completed,
+                        AS_OF,
+                        mock_lookup=self.lookup(record),
+                        human_review=self.review(completed),
+                    ),
+                    "contact_review_needed",
+                )
 
     def test_saved_research_contacts_remain_not_run_without_fabricated_verification(self):
-        saved = json.loads(Path(__file__).with_name("test-results.json").read_text())
+        saved = json.loads(
+            (Path(__file__).resolve().parents[1] / "examples/neurology-research.json").read_text(
+                encoding="utf-8"
+            )
+        )
         candidates = [case["candidate"] for case in saved["cases"] if case.get("candidate")]
         self.assertEqual(len(candidates), 2)
         for candidate in candidates:

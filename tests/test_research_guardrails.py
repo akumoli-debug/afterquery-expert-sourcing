@@ -1,7 +1,7 @@
 """Offline regression tests for the research coordinator's durable guardrails.
 
 All names, institutions, identifiers, URLs, and records below are synthetic.
-Run with: python3 -m unittest -v test_research_guardrails.py
+Run from the repository root: python3 -m unittest discover -s tests -v
 """
 
 import tempfile
@@ -10,8 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
 
-from research_guardrails import Guardrails
-
+from afterquery_sourcing.research_guardrails import Guardrails
 
 AS_OF = "2026-12-07"
 
@@ -24,14 +23,19 @@ def orcid(number):
         total = (total + int(digit)) * 2
     check = (12 - total % 11) % 11
     value = digits + ("X" if check == 10 else str(check))
-    return "-".join(value[index:index + 4] for index in range(0, 16, 4))
+    return "-".join(value[index : index + 4] for index in range(0, 16, 4))
 
 
 def identity_id(number=1, namespace="orcid"):
     return {
         "namespace": namespace,
-        "value": (orcid(number) if namespace == "orcid"
-                  else "A" + str(number) if namespace == "openalex" else str(number)),
+        "value": (
+            orcid(number)
+            if namespace == "orcid"
+            else "A" + str(number)
+            if namespace == "openalex"
+            else str(number)
+        ),
         "verified": True,
         "source": "https://identity.example.org/verified-profile",
     }
@@ -80,15 +84,19 @@ class GuardrailTestCase(unittest.TestCase):
         return result["expert_id"]
 
     def reserve(self, guardrails, task="task-one", expert_id=None, run="run-one", cost=1):
-        return guardrails.reserve_request(
-            run, task, expert_id, quoted_cost_units=cost
-        )
+        return guardrails.reserve_request(run, task, expert_id, quoted_cost_units=cost)
 
 
 class IdentityTests(GuardrailTestCase):
     def test_structurally_invalid_identifier_proofs_are_queued(self):
         with self.open_guardrails() as guardrails:
-            for changed in ({"namespace": []}, {"namespace": {}}, {"source": []}, {"source": {}}, {"source": True}):
+            for changed in (
+                {"namespace": []},
+                {"namespace": {}},
+                {"source": []},
+                {"source": {}},
+                {"source": True},
+            ):
                 with self.subTest(changed=changed):
                     result = guardrails.resolve_identity(
                         "Synthetic Researcher", [dict(identity_id(), **changed)], evidence()
@@ -119,19 +127,25 @@ class IdentityTests(GuardrailTestCase):
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
             original = guardrails.put_evidence(
-                expert_id, "current_affiliation", {"institution": "Synthetic University One"},
+                expert_id,
+                "current_affiliation",
+                {"institution": "Synthetic University One"},
                 evidence(validated_at="2026-12-01"),
             )
             self.assertEqual(original["status"], "stored")
             for doi in ("10.1234/synthetic.1", "10.1234/synthetic.2"):
                 result = guardrails.link_paper(
-                    expert_id, [{"namespace": "doi", "value": doi}],
-                    "published", "in_scope",
+                    expert_id,
+                    [{"namespace": "doi", "value": doi}],
+                    "published",
+                    "in_scope",
                     evidence("This expert authored this medical neurology study."),
                 )
                 self.assertEqual(result["status"], "linked")
             update = guardrails.put_evidence(
-                expert_id, "current_affiliation", {"institution": "Synthetic University Two"},
+                expert_id,
+                "current_affiliation",
+                {"institution": "Synthetic University Two"},
                 evidence("The institutional directory records the new affiliation."),
             )
             self.assertEqual(update["status"], "stored")
@@ -208,9 +222,7 @@ class IdentityTests(GuardrailTestCase):
         with self.open_guardrails() as guardrails:
             for identifiers in ([None], ["text"]):
                 with self.subTest(identifiers=identifiers):
-                    result = guardrails.resolve_identity(
-                        "Alex Example", identifiers, evidence()
-                    )
+                    result = guardrails.resolve_identity("Alex Example", identifiers, evidence())
                     self.assertEqual(result["status"], "identity_review_needed")
                     self.assertIsNone(result.get("expert_id"))
 
@@ -222,8 +234,11 @@ class PaperTests(GuardrailTestCase):
             for subject, namespace in (([], "doi"), ({}, "doi"), (expert_id, []), (expert_id, {})):
                 with self.subTest(subject=subject, namespace=namespace):
                     result = guardrails.link_paper(
-                        subject, [{"namespace": namespace, "value": "10.1234/test"}],
-                        "published", "in_scope", evidence(),
+                        subject,
+                        [{"namespace": namespace, "value": "10.1234/test"}],
+                        "published",
+                        "in_scope",
+                        evidence(),
                     )
                     self.assertEqual(result["status"], "paper_review_needed")
             self.assertEqual(guardrails.counts()["links"], 0)
@@ -234,9 +249,13 @@ class PaperTests(GuardrailTestCase):
             proof = evidence("The DOI and PMID identify this expert's same neurology paper.")
             first = guardrails.link_paper(
                 expert_id,
-                [{"namespace": "doi", "value": "https://doi.org/10.1234/SYNTHETIC.1"},
-                 {"namespace": "pmid", "value": "12345678"}],
-                "published", "in_scope", proof,
+                [
+                    {"namespace": "doi", "value": "https://doi.org/10.1234/SYNTHETIC.1"},
+                    {"namespace": "pmid", "value": "12345678"},
+                ],
+                "published",
+                "in_scope",
+                proof,
             )
             self.assertEqual(first["status"], "linked")
             for identifier in (
@@ -255,8 +274,11 @@ class PaperTests(GuardrailTestCase):
             for version in (None, " unknown ", "", "   "):
                 with self.subTest(version=version):
                     result = guardrails.link_paper(
-                        expert_id, [{"namespace": "doi", "value": "10.1234/test"}],
-                        version, "in_scope", evidence("This expert authored a neurology paper."),
+                        expert_id,
+                        [{"namespace": "doi", "value": "10.1234/test"}],
+                        version,
+                        "in_scope",
+                        evidence("This expert authored a neurology paper."),
                     )
                     self.assertEqual(result["status"], "paper_review_needed")
 
@@ -267,22 +289,33 @@ class PaperTests(GuardrailTestCase):
             for number in (1, 2):
                 result = guardrails.link_paper(
                     expert_id,
-                    [{"namespace": "doi", "value": "10.1234/synthetic." + str(number)},
-                     {"namespace": "pmid", "value": str(12345670 + number)}],
-                    "published", "in_scope", proof,
+                    [
+                        {"namespace": "doi", "value": "10.1234/synthetic." + str(number)},
+                        {"namespace": "pmid", "value": str(12345670 + number)},
+                    ],
+                    "published",
+                    "in_scope",
+                    proof,
                 )
                 self.assertEqual(result["status"], "linked")
             conflict = guardrails.link_paper(
                 expert_id,
-                [{"namespace": "doi", "value": "10.1234/synthetic.1"},
-                 {"namespace": "pmid", "value": "12345672"}],
-                "published", "in_scope", proof,
+                [
+                    {"namespace": "doi", "value": "10.1234/synthetic.1"},
+                    {"namespace": "pmid", "value": "12345672"},
+                ],
+                "published",
+                "in_scope",
+                proof,
             )
             self.assertEqual(conflict["status"], "paper_review_needed")
             for number in (1, 2):
                 repeat = guardrails.link_paper(
-                    expert_id, [{"namespace": "pmid", "value": str(12345670 + number)}],
-                    "published", "in_scope", proof,
+                    expert_id,
+                    [{"namespace": "pmid", "value": str(12345670 + number)}],
+                    "published",
+                    "in_scope",
+                    proof,
                 )
                 self.assertEqual(repeat["status"], "unchanged")
 
@@ -295,16 +328,22 @@ class PaperTests(GuardrailTestCase):
             ):
                 with self.subTest(scope=scope):
                     result = guardrails.link_paper(
-                        expert_id, [{"namespace": "doi", "value": "10.1234/test"}],
-                        "published", scope, evidence("This paper's topic was assessed."),
+                        expert_id,
+                        [{"namespace": "doi", "value": "10.1234/test"}],
+                        "published",
+                        scope,
+                        evidence("This paper's topic was assessed."),
                     )
                     self.assertEqual(result["status"], expected)
 
     def test_in_scope_claim_without_evidence_does_not_link(self):
         with self.open_guardrails() as guardrails:
             result = guardrails.link_paper(
-                self.expert(guardrails), [{"namespace": "doi", "value": "10.1234/test"}],
-                "published", "in_scope", {},
+                self.expert(guardrails),
+                [{"namespace": "doi", "value": "10.1234/test"}],
+                "published",
+                "in_scope",
+                {},
             )
             self.assertIn(result["status"], {"evidence_review_needed", "scope_review_needed"})
 
@@ -314,7 +353,10 @@ class PaperTests(GuardrailTestCase):
             for identifiers in ([None], ["text"]):
                 with self.subTest(identifiers=identifiers):
                     result = guardrails.link_paper(
-                        expert_id, identifiers, "published", "in_scope",
+                        expert_id,
+                        identifiers,
+                        "published",
+                        "in_scope",
                         evidence("This expert authored a medical-neurology paper."),
                     )
                     self.assertEqual(result["status"], "paper_review_needed")
@@ -325,45 +367,113 @@ class EvidenceTests(GuardrailTestCase):
         known = {"institution": "Known Synthetic University"}
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
-            guardrails.put_evidence(expert_id, "current_affiliation", known, evidence(validated_at="2026-12-01"))
-            for value in ({"institution": []}, {"institution": {}}, {"institution": "   "},
-                          {"institution": True}, {"institution": None, "status": "known"},
-                          {"comment": "Institution is unresolved"}):
+            guardrails.put_evidence(
+                expert_id, "current_affiliation", known, evidence(validated_at="2026-12-01")
+            )
+            for value in (
+                {"institution": []},
+                {"institution": {}},
+                {"institution": "   "},
+                {"institution": True},
+                {"institution": None, "status": "known"},
+                {"comment": "Institution is unresolved"},
+            ):
                 with self.subTest(value=value):
-                    result = guardrails.put_evidence(expert_id, "current_affiliation", value, evidence())
+                    result = guardrails.put_evidence(
+                        expert_id, "current_affiliation", value, evidence()
+                    )
                     self.assertEqual(result["status"], "evidence_review_needed")
-                    self.assertEqual(guardrails.get_evidence(expert_id, "current_affiliation")["value"], known)
+                    self.assertEqual(
+                        guardrails.get_evidence(expert_id, "current_affiliation")["value"], known
+                    )
             self.assertEqual(guardrails.counts()["evidence_history"], 1)
 
     def test_contact_requires_an_actual_typed_contact_value(self):
         known = {"email": "synthetic@university.example"}
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
-            self.assertEqual(guardrails.put_evidence(expert_id, "professional_contact", known, evidence(validated_at="2026-12-01"))["status"], "stored")
-            for value in ({"email": []}, {"email": {}}, {"email": "   "},
-                          {"verification_status": "unknown"}, {"email": True}):
+            self.assertEqual(
+                guardrails.put_evidence(
+                    expert_id, "professional_contact", known, evidence(validated_at="2026-12-01")
+                )["status"],
+                "stored",
+            )
+            for value in (
+                {"email": []},
+                {"email": {}},
+                {"email": "   "},
+                {"verification_status": "unknown"},
+                {"email": True},
+            ):
                 with self.subTest(value=value):
-                    result = guardrails.put_evidence(expert_id, "professional_contact", value, evidence())
+                    result = guardrails.put_evidence(
+                        expert_id, "professional_contact", value, evidence()
+                    )
                     self.assertEqual(result["status"], "evidence_review_needed")
-                    self.assertEqual(guardrails.get_evidence(expert_id, "professional_contact")["value"], known)
+                    self.assertEqual(
+                        guardrails.get_evidence(expert_id, "professional_contact")["value"], known
+                    )
             page = {"contact_page_url": "https://university.example/contact"}
-            self.assertEqual(guardrails.put_evidence(expert_id, "professional_contact", page, evidence())["status"], "stored")
+            self.assertEqual(
+                guardrails.put_evidence(expert_id, "professional_contact", page, evidence())[
+                    "status"
+                ],
+                "stored",
+            )
 
     def test_structurally_invalid_evidence_is_queued_without_mutation(self):
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
             cases = [
-                (expert_id, "availability", {"status": []}, direct_evidence(expert_id), "medical-neurology"),
-                (expert_id, "afterquery_interest", {"status": {}}, direct_evidence(expert_id), "medical-neurology"),
-                (expert_id, "current_affiliation", {"institution": "University"}, evidence(source_kind=[]), "medical-neurology"),
-                (expert_id, "afterquery_interest", {"status": "interested"}, direct_evidence(expert_id, source_kind={}), "medical-neurology"),
-                (expert_id, "public_openness_signal", {"status": "explicit_offer", "offer_scope": []}, evidence(), "medical-neurology"),
-                ([], "current_affiliation", {"institution": "University"}, evidence(), "medical-neurology"),
+                (
+                    expert_id,
+                    "availability",
+                    {"status": []},
+                    direct_evidence(expert_id),
+                    "medical-neurology",
+                ),
+                (
+                    expert_id,
+                    "afterquery_interest",
+                    {"status": {}},
+                    direct_evidence(expert_id),
+                    "medical-neurology",
+                ),
+                (
+                    expert_id,
+                    "current_affiliation",
+                    {"institution": "University"},
+                    evidence(source_kind=[]),
+                    "medical-neurology",
+                ),
+                (
+                    expert_id,
+                    "afterquery_interest",
+                    {"status": "interested"},
+                    direct_evidence(expert_id, source_kind={}),
+                    "medical-neurology",
+                ),
+                (
+                    expert_id,
+                    "public_openness_signal",
+                    {"status": "explicit_offer", "offer_scope": []},
+                    evidence(),
+                    "medical-neurology",
+                ),
+                (
+                    [],
+                    "current_affiliation",
+                    {"institution": "University"},
+                    evidence(),
+                    "medical-neurology",
+                ),
                 (expert_id, [], {"institution": "University"}, evidence(), "medical-neurology"),
                 (expert_id, "current_affiliation", {"institution": "University"}, evidence(), {}),
             ]
             for subject, field, value, proof, context in cases:
-                with self.subTest(subject=subject, field=field, value=value, proof=proof, context=context):
+                with self.subTest(
+                    subject=subject, field=field, value=value, proof=proof, context=context
+                ):
                     result = guardrails.put_evidence(subject, field, value, proof, context)
                     self.assertEqual(result["status"], "evidence_review_needed")
             self.assertEqual(guardrails.counts()["evidence_history"], 0)
@@ -374,27 +484,52 @@ class EvidenceTests(GuardrailTestCase):
             for conditions in ("   ", [], {}, [""], {"compensation": " "}, True, 1):
                 with self.subTest(conditions=conditions):
                     result = guardrails.put_evidence(
-                        expert_id, "afterquery_interest", {"status": "conditional", "conditions": conditions}, direct_evidence(expert_id)
+                        expert_id,
+                        "afterquery_interest",
+                        {"status": "conditional", "conditions": conditions},
+                        direct_evidence(expert_id),
                     )
                     self.assertEqual(result["status"], "evidence_review_needed")
-            valid = {"status": "conditional", "conditions": ["Paid projects only", "No weekend work"]}
-            self.assertEqual(guardrails.put_evidence(expert_id, "afterquery_interest", valid, direct_evidence(expert_id))["status"], "stored")
-            self.assertEqual(guardrails.get_evidence(expert_id, "afterquery_interest")["value"], valid)
+            valid = {
+                "status": "conditional",
+                "conditions": ["Paid projects only", "No weekend work"],
+            }
+            self.assertEqual(
+                guardrails.put_evidence(
+                    expert_id, "afterquery_interest", valid, direct_evidence(expert_id)
+                )["status"],
+                "stored",
+            )
+            self.assertEqual(
+                guardrails.get_evidence(expert_id, "afterquery_interest")["value"], valid
+            )
 
     def test_same_value_recache_cannot_erase_newer_source_chronology(self):
         current = {"institution": "Current Synthetic University"}
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
-            guardrails.put_evidence(expert_id, "current_affiliation", current,
-                                    evidence(evidence_date="2026-11-30", validated_at="2026-12-01"))
+            guardrails.put_evidence(
+                expert_id,
+                "current_affiliation",
+                current,
+                evidence(evidence_date="2026-11-30", validated_at="2026-12-01"),
+            )
             for source_date in ("2026-10-01", None):
                 with self.subTest(source_date=source_date):
-                    recache = guardrails.put_evidence(expert_id, "current_affiliation", current,
-                                                     evidence(evidence_date=source_date, validated_at="2026-12-02"))
+                    recache = guardrails.put_evidence(
+                        expert_id,
+                        "current_affiliation",
+                        current,
+                        evidence(evidence_date=source_date, validated_at="2026-12-02"),
+                    )
                     self.assertEqual(recache["status"], "evidence_review_needed")
         with self.open_guardrails() as guardrails:
-            older = guardrails.put_evidence(expert_id, "current_affiliation", {"institution": "Previous Synthetic University"},
-                                            evidence(evidence_date="2026-11-01", validated_at=AS_OF))
+            older = guardrails.put_evidence(
+                expert_id,
+                "current_affiliation",
+                {"institution": "Previous Synthetic University"},
+                evidence(evidence_date="2026-11-01", validated_at=AS_OF),
+            )
             self.assertEqual(older["status"], "evidence_review_needed")
             cached = guardrails.get_evidence(expert_id, "current_affiliation")
             self.assertEqual(cached["value"], current)
@@ -406,30 +541,41 @@ class EvidenceTests(GuardrailTestCase):
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
             original = {"status": "declined"}
-            guardrails.put_evidence(expert_id, "afterquery_interest", original, direct_evidence(expert_id))
+            guardrails.put_evidence(
+                expert_id, "afterquery_interest", original, direct_evidence(expert_id)
+            )
             for invalid in ("", False, [], {}, 0):
                 with self.subTest(invalid=invalid):
                     proposed = {"status": "interested", "valid_until": invalid}
-                    result = guardrails.put_evidence(expert_id, "afterquery_interest", proposed,
-                                                    direct_evidence(expert_id, evidence_date="2026-12-07"))
+                    result = guardrails.put_evidence(
+                        expert_id,
+                        "afterquery_interest",
+                        proposed,
+                        direct_evidence(expert_id, evidence_date="2026-12-07"),
+                    )
                     self.assertEqual(result["status"], "evidence_review_needed")
-                    self.assertEqual(guardrails.get_evidence(expert_id, "afterquery_interest")["value"], original)
+                    self.assertEqual(
+                        guardrails.get_evidence(expert_id, "afterquery_interest")["value"], original
+                    )
 
     def test_refresh_interval_cannot_overflow_date_range(self):
         with self.assertRaisesRegex(ValueError, "supported date range"):
-            self.open_guardrails(policy={"refresh_days": {"identity": 10 ** 100}})
+            self.open_guardrails(policy={"refresh_days": {"identity": 10**100}})
 
     def test_changed_older_institutional_claim_is_preserved_for_review(self):
         current = {"institution": "Current Synthetic University"}
         older = {"institution": "Previous Synthetic University"}
         proposed_proof = evidence(
             "The institutional profile has an older dated affiliation claim.",
-            evidence_date="2026-10-01", validated_at=AS_OF,
+            evidence_date="2026-10-01",
+            validated_at=AS_OF,
         )
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
             stored = guardrails.put_evidence(
-                expert_id, "current_affiliation", current,
+                expert_id,
+                "current_affiliation",
+                current,
                 evidence(evidence_date="2026-11-30", validated_at="2026-12-01"),
             )
             self.assertEqual(stored["status"], "stored")
@@ -437,11 +583,16 @@ class EvidenceTests(GuardrailTestCase):
                 expert_id, "current_affiliation", older, proposed_proof
             )
             self.assertEqual(rejected["status"], "evidence_review_needed")
-            self.assertEqual(guardrails.get_evidence(expert_id, "current_affiliation")["value"], current)
+            self.assertEqual(
+                guardrails.get_evidence(expert_id, "current_affiliation")["value"], current
+            )
         with self.open_guardrails() as guardrails:
-            self.assertEqual(guardrails.get_evidence(expert_id, "current_affiliation")["value"], current)
+            self.assertEqual(
+                guardrails.get_evidence(expert_id, "current_affiliation")["value"], current
+            )
             reviews = [
-                item for item in guardrails.review_items()
+                item
+                for item in guardrails.review_items()
                 if item["payload"].get("expert_id") == expert_id
                 and item["payload"].get("field") == "current_affiliation"
             ]
@@ -453,7 +604,10 @@ class EvidenceTests(GuardrailTestCase):
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
             guardrails.put_evidence(
-                expert_id, "current_affiliation", {"institution": "Synthetic University"}, evidence()
+                expert_id,
+                "current_affiliation",
+                {"institution": "Synthetic University"},
+                evidence(),
             )
             original = guardrails.get_evidence(expert_id, "current_affiliation")
             self.assertEqual(original["status"], "fresh")
@@ -468,8 +622,12 @@ class EvidenceTests(GuardrailTestCase):
             expert_id = self.expert(guardrails)
             value = {"institution": "Synthetic University"}
             guardrails.put_evidence(expert_id, "current_affiliation", value, evidence())
-            self.assertEqual(guardrails.get_evidence(expert_id, "current_affiliation")["status"], "fresh")
-        with self.open_guardrails(policy={"refresh_days": {"current_affiliation": 91}}) as guardrails:
+            self.assertEqual(
+                guardrails.get_evidence(expert_id, "current_affiliation")["status"], "fresh"
+            )
+        with self.open_guardrails(
+            policy={"refresh_days": {"current_affiliation": 91}}
+        ) as guardrails:
             cached = guardrails.get_evidence(expert_id, "current_affiliation")
             self.assertEqual(cached["status"], "stale")
             self.assertEqual(cached["value"], value)
@@ -480,21 +638,29 @@ class EvidenceTests(GuardrailTestCase):
             expert_id = self.expert(guardrails)
             current = {"institution": "Current Synthetic University"}
             stored = guardrails.put_evidence(
-                expert_id, "current_affiliation", current,
+                expert_id,
+                "current_affiliation",
+                current,
                 evidence(validated_at="2026-12-01"),
             )
             self.assertEqual(stored["status"], "stored")
             historical = guardrails.put_evidence(
-                expert_id, "current_affiliation", {"institution": "Previous Synthetic University"},
+                expert_id,
+                "current_affiliation",
+                {"institution": "Previous Synthetic University"},
                 evidence(
                     "A 2018 paper lists the expert's affiliation at publication time.",
                     source="https://journal.example.org/papers/historical",
-                    source_kind="publication", claim_scope="historical",
-                    evidence_date="2018-01-01", validated_at=AS_OF,
+                    source_kind="publication",
+                    claim_scope="historical",
+                    evidence_date="2018-01-01",
+                    validated_at=AS_OF,
                 ),
             )
             self.assertEqual(historical["status"], "evidence_review_needed")
-            self.assertEqual(guardrails.get_evidence(expert_id, "current_affiliation")["value"], current)
+            self.assertEqual(
+                guardrails.get_evidence(expert_id, "current_affiliation")["value"], current
+            )
 
     def test_missing_evidence_never_creates_current_affiliation(self):
         with self.open_guardrails() as guardrails:
@@ -511,7 +677,9 @@ class EvidenceTests(GuardrailTestCase):
         with self.open_guardrails(as_of="2026-08-01") as guardrails:
             expert_id = self.expert(guardrails, proof_date="2026-08-01")
             stored = guardrails.put_evidence(
-                expert_id, "current_affiliation", {"institution": "Synthetic University"},
+                expert_id,
+                "current_affiliation",
+                {"institution": "Synthetic University"},
                 evidence(validated_at="2026-08-01"),
             )
             self.assertEqual(stored["status"], "stored")
@@ -531,7 +699,9 @@ class EvidenceTests(GuardrailTestCase):
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
             result = guardrails.put_evidence(
-                expert_id, "afterquery_interest", {"status": "interested"},
+                expert_id,
+                "afterquery_interest",
+                {"status": "interested"},
                 direct_evidence(expert_id, evidence_date="2026-08-01", validated_at=AS_OF),
             )
             self.assertEqual(result["status"], "stored")
@@ -549,9 +719,14 @@ class EvidenceTests(GuardrailTestCase):
                 evidence_date="2026-12-01",
             )
             public = guardrails.put_evidence(
-                expert_id, "public_openness_signal",
-                {"status": "explicit_offer", "offer_scope": "lab_or_organization",
-                 "summary": "Lab welcomes collaborations"}, lab_page
+                expert_id,
+                "public_openness_signal",
+                {
+                    "status": "explicit_offer",
+                    "offer_scope": "lab_or_organization",
+                    "summary": "Lab welcomes collaborations",
+                },
+                lab_page,
             )
             self.assertEqual(public["status"], "stored")
             interest = guardrails.put_evidence(
@@ -599,7 +774,8 @@ class EvidenceTests(GuardrailTestCase):
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
             result = guardrails.put_evidence(
-                expert_id, "public_openness_signal",
+                expert_id,
+                "public_openness_signal",
                 {"status": "explicit_offer", "summary": "Consultation enquiries welcome"},
                 evidence("An invitation exists but the offer's owner is not established."),
             )
@@ -612,7 +788,9 @@ class EvidenceTests(GuardrailTestCase):
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
             result = guardrails.put_evidence(
-                expert_id, "afterquery_interest", {"status": "conditional"},
+                expert_id,
+                "afterquery_interest",
+                {"status": "conditional"},
                 direct_evidence(expert_id),
             )
             self.assertEqual(result["status"], "evidence_review_needed")
@@ -641,10 +819,18 @@ class EvidenceTests(GuardrailTestCase):
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
             for field, known, unknown, proof in (
-                ("current_affiliation", {"institution": "Synthetic University"},
-                 {"status": "unknown"}, evidence()),
-                ("afterquery_interest", {"status": "interested"}, {"status": "unknown"},
-                 direct_evidence(expert_id)),
+                (
+                    "current_affiliation",
+                    {"institution": "Synthetic University"},
+                    {"status": "unknown"},
+                    evidence(),
+                ),
+                (
+                    "afterquery_interest",
+                    {"status": "interested"},
+                    {"status": "unknown"},
+                    direct_evidence(expert_id),
+                ),
             ):
                 with self.subTest(field=field):
                     guardrails.put_evidence(expert_id, field, known, proof)
@@ -656,13 +842,17 @@ class EvidenceTests(GuardrailTestCase):
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
             guardrails.put_evidence(
-                expert_id, "afterquery_interest", {"status": "interested"},
-                direct_evidence(expert_id), context="medical-neurology",
+                expert_id,
+                "afterquery_interest",
+                {"status": "interested"},
+                direct_evidence(expert_id),
+                context="medical-neurology",
             )
             self.assertEqual(
                 guardrails.get_evidence(
                     expert_id, "afterquery_interest", context="unrelated-project"
-                )["status"], "missing"
+                )["status"],
+                "missing",
             )
 
 
@@ -671,12 +861,21 @@ class BudgetTests(GuardrailTestCase):
         with self.open_guardrails() as guardrails:
             expert_id = self.expert(guardrails)
             guardrails.start_run("run-one")
-            for args in (([], "task", expert_id), ("run-one", {}, expert_id), ("run-one", "task", [])):
+            for args in (
+                ([], "task", expert_id),
+                ("run-one", {}, expert_id),
+                ("run-one", "task", []),
+            ):
                 with self.subTest(args=args):
-                    self.assertEqual(guardrails.reserve_request(*args, quoted_cost_units=1)["status"], "review_needed")
+                    self.assertEqual(
+                        guardrails.reserve_request(*args, quoted_cost_units=1)["status"],
+                        "review_needed",
+                    )
             for field, context in (([], "medical-neurology"), ("current_affiliation", {})):
                 with self.subTest(field=field, context=context):
-                    result = guardrails.reserve_field_research("run-one", expert_id, field, context, quoted_cost_units=1)
+                    result = guardrails.reserve_field_research(
+                        "run-one", expert_id, field, context, quoted_cost_units=1
+                    )
                     self.assertEqual(result["status"], "review_needed")
             self.assertEqual(guardrails.counts()["requests"], 0)
 
@@ -702,7 +901,10 @@ class BudgetTests(GuardrailTestCase):
             expert_id = self.expert(guardrails)
             guardrails.start_run("run-one")
             stored = guardrails.put_evidence(
-                expert_id, "current_affiliation", {"institution": "Synthetic University"}, evidence()
+                expert_id,
+                "current_affiliation",
+                {"institution": "Synthetic University"},
+                evidence(),
             )
             self.assertEqual(stored["status"], "stored")
             cached = guardrails.reserve_field_research(
@@ -710,7 +912,9 @@ class BudgetTests(GuardrailTestCase):
             )
             self.assertEqual(cached["status"], "cached")
             self.assertNotIn("reservation_id", cached)
-            self.assertEqual(self.reserve(guardrails, "another-task", expert_id)["status"], "reserved")
+            self.assertEqual(
+                self.reserve(guardrails, "another-task", expert_id)["status"], "reserved"
+            )
 
     def test_protected_fields_require_confirmation_instead_of_public_research(self):
         policy = {"budgets": {"max_requests_per_run": 1}}
@@ -728,7 +932,9 @@ class BudgetTests(GuardrailTestCase):
                     self.assertEqual(missing["status"], "review_needed")
                     self.assertNotIn("reservation_id", missing)
                     guardrails.put_evidence(
-                        expert_id, field, value,
+                        expert_id,
+                        field,
+                        value,
                         direct_evidence(expert_id, evidence_date="2026-08-01"),
                     )
                     stale = guardrails.reserve_field_research(
@@ -736,7 +942,9 @@ class BudgetTests(GuardrailTestCase):
                     )
                     self.assertEqual(stale["status"], "review_needed")
                     self.assertNotIn("reservation_id", stale)
-            self.assertEqual(self.reserve(guardrails, "another-task", expert_id)["status"], "reserved")
+            self.assertEqual(
+                self.reserve(guardrails, "another-task", expert_id)["status"], "reserved"
+            )
 
     def test_initial_sourcing_and_unresolved_candidates_consume_run_budget(self):
         policy = {"budgets": {"max_requests_per_run": 1}}
@@ -744,9 +952,7 @@ class BudgetTests(GuardrailTestCase):
             guardrails.start_run("run-one")
             sourcing = self.reserve(guardrails, "source-paper", "paper:pmid:123")
             self.assertEqual(sourcing["status"], "reserved")
-            candidate = self.reserve(
-                guardrails, "resolve-author", "candidate:pmid:123:author:1"
-            )
+            candidate = self.reserve(guardrails, "resolve-author", "candidate:pmid:123:author:1")
             self.assertEqual(candidate["status"], "deferred")
             guardrails.start_run("run-two")
             initial_identity = self.reserve(
@@ -798,7 +1004,9 @@ class BudgetTests(GuardrailTestCase):
             guardrails.finish_request(first["reservation_id"], "completed")
         with self.open_guardrails(policy=policy) as guardrails:
             guardrails.start_run("run-one")
-            self.assertEqual(self.reserve(guardrails, "another-task", expert_id)["status"], "deferred")
+            self.assertEqual(
+                self.reserve(guardrails, "another-task", expert_id)["status"], "deferred"
+            )
 
     def test_failures_consume_request_budget(self):
         policy = {"budgets": {"max_requests_per_run": 1}}
@@ -824,8 +1032,12 @@ class BudgetTests(GuardrailTestCase):
             first_expert, second_expert = self.expert(guardrails, 1), self.expert(guardrails, 2)
             guardrails.start_run("run-one")
             self.assertEqual(self.reserve(guardrails, "first", first_expert)["status"], "reserved")
-            self.assertEqual(self.reserve(guardrails, "second", second_expert)["status"], "deferred")
-            self.assertEqual(self.reserve(guardrails, "followup", first_expert)["status"], "reserved")
+            self.assertEqual(
+                self.reserve(guardrails, "second", second_expert)["status"], "deferred"
+            )
+            self.assertEqual(
+                self.reserve(guardrails, "followup", first_expert)["status"], "reserved"
+            )
 
     def test_cost_limit_is_reserved_before_request_and_persists(self):
         policy = {"budgets": {"max_cost_units_per_run": 3}}
@@ -836,8 +1048,12 @@ class BudgetTests(GuardrailTestCase):
             self.assertEqual(first["status"], "reserved")
             guardrails.finish_request(first["reservation_id"], "failed")
         with self.open_guardrails(policy=policy) as guardrails:
-            self.assertEqual(self.reserve(guardrails, "second", expert_id, cost=2)["status"], "deferred")
-            self.assertEqual(self.reserve(guardrails, "third", expert_id, cost=1)["status"], "reserved")
+            self.assertEqual(
+                self.reserve(guardrails, "second", expert_id, cost=2)["status"], "deferred"
+            )
+            self.assertEqual(
+                self.reserve(guardrails, "third", expert_id, cost=1)["status"], "reserved"
+            )
 
     def test_unknown_price_requires_review_without_consuming_request_budget(self):
         policy = {"budgets": {"max_requests_per_run": 1}}

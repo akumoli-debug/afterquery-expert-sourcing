@@ -1,0 +1,5 @@
+recursive-include tests *.py
+recursive-include examples *.json *.sql
+recursive-include prompts *.txt
+recursive-include docs *.md *.json *.txt
+prune retired

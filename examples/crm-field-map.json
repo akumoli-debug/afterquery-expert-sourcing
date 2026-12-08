@@ -59,7 +59,7 @@
     "database": "AFTERQUERY_EXAMPLE",
     "schema": "ACADEMIC_EXPERTS",
     "purpose": "Illustrative database for medical-neurology expert profiles and recruiting review",
-    "schema_file": "snowflake-example.sql"
+    "schema_file": "examples/snowflake.sql"
   },
   "mcp_connection": {
     "mode": "placeholder",
@@ -170,7 +170,7 @@
         "lab_or_organization",
         null
       ],
-      "refresh_policy": "research-policy.json: refresh_days.public_openness_signal"
+      "refresh_policy": "src/afterquery_sourcing/data/research-policy.json: refresh_days.public_openness_signal"
     },
     "afterquery_interest": {
       "table": "RECRUITING_STATE",
@@ -191,7 +191,7 @@
         "valid_until"
       ],
       "rule": "Use attributable AfterQuery-specific confirmation only. Preserve scope and conditions. No reply is unknown; interest is not project acceptance. Public signals cannot set this field.",
-      "refresh_policy": "research-policy.json: refresh_days.afterquery_interest"
+      "refresh_policy": "src/afterquery_sourcing/data/research-policy.json: refresh_days.afterquery_interest"
     },
     "availability": {
       "table": "RECRUITING_STATE",
@@ -213,7 +213,7 @@
         "valid_until"
       ],
       "rule": "Use explicit capacity/timing evidence only. Unsupported values remain null. Preserve ambiguous timing verbatim in conditions. Expired or inapplicable confirmations require reconfirmation.",
-      "refresh_policy": "research-policy.json: refresh_days.availability"
+      "refresh_policy": "src/afterquery_sourcing/data/research-policy.json: refresh_days.availability"
     },
     "evidence_item": {
       "fields": [
@@ -228,9 +228,9 @@
     "update_policy": "Public research updates public_openness_signal only. Preserve existing interest/availability; unknowns do not overwrite confirmed values. Supplied direct evidence may support a proposed recruiting-state change for human review. All writes remain unexecuted."
   },
   "operating_controls": {
-    "implementation": "research_guardrails.py",
-    "policy_file": "research-policy.json",
-    "instructions_file": "operations.txt",
+    "implementation": "src/afterquery_sourcing/research_guardrails.py",
+    "policy_file": "src/afterquery_sourcing/data/research-policy.json",
+    "instructions_file": "docs/operations.md",
     "deployment_status": "offline_local_reference_only",
     "identity_rule": "Resolve corroborated normalized source-qualified IDs; all supplied IDs must agree. Names only trigger review. Missing or conflicting IDs never auto-merge.",
     "duplicate_rule": "Stable expert IDs, evidenced DOI/PMID aliases, unique expert-paper-version relationships; no inferred versions.",
@@ -257,9 +257,9 @@
   },
   "clay_enrichment_step": {
     "mode": "placeholder_only",
-    "implementation": "clay_enrichment.py",
-    "instructions": "clay-enrichment-instructions.txt",
-    "contract": "clay-enrichment-contract.json",
+    "implementation": "src/afterquery_sourcing/clay_enrichment.py",
+    "instructions": "prompts/clay-enrichment.txt",
+    "contract": "src/afterquery_sourcing/data/clay-enrichment-contract.json",
     "required_before_crm_handoff": true,
     "requested_fields": [
       "work_email",
